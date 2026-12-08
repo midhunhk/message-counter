@@ -1,4 +1,5 @@
-# Publishes the website in docs/ to GitHub Pages whenever it changes on master.
+# Builds the website from website/ into docs/ and publishes docs/ to GitHub Pages
+# whenever either changes on master.
 name: Deploy website
 
 on:
@@ -6,6 +7,7 @@ on:
     branches: [master]
     paths:
       - 'docs/**'
+      - 'website/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -29,6 +31,8 @@ jobs:
       - name: Check out
         uses: actions/checkout@v7
 
+      - name: Build pages
+        run: python3 website/build.py
       - name: Set up Pages
         uses: actions/configure-pages@v6
 
