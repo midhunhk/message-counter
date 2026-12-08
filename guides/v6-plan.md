@@ -42,7 +42,7 @@ Options considered:
 
 ## Decisions
 
-1. **Unpublish from Google Play** once a working 6.0 APK is available somewhere else.
+1. **Unpublish from Google Play.** Done on 2026-12-08.
    Unpublishing stops new installs but does not remove the app from existing users' devices.
    The listing stays in the Play Console, so it can be published again later if the policy
    changes.
@@ -98,7 +98,14 @@ Follow-up in lib-aeapps: move Play In-App Review out of the `core` module so app
 - [ ] Signed release APK attached to the v6.0.0 GitHub release (keep the same signing key so existing sideload users can update)
 - [ ] Update `README.md`, the wiki FAQ and *Alternate Sources*, and the gh-pages site with direct download links
 - [ ] Submit to IzzyOnDroid, then F-Droid
-- [ ] Final Play update (optional): point the info screen and store description to the new download location, then **unpublish**
+- [x] Unpublished from Google Play (2026-12-08)
+
+### Project cleanup ✅ (done on `zaratan`)
+- [x] One module: `:app`. `app-legacy` (the Play info-screen build) is removed now that the app is off Play. The resources-only `core` module (theme, colours, fonts, URLs) is merged into `app`
+- [x] Gradle: plugin versions in the root `build.gradle`, everything else in `app/build.gradle`. `android_common.gradle` and `dependencies.gradle` are gone, as are the unused `dev` build type and the old `android.arch` ProGuard rules
+- [x] `gradle.properties` is now committed. It was gitignored, so a fresh clone would miss the settings AGP 9 needs
+- [x] Removed `upload-apk.sh`, a Travis CI script that is no longer used
+- Play Console statistics are kept locally in `guides/stats` (gitignored)
 
 ### Later
 - [ ] Bring donations back as a plain external link (no SDK)

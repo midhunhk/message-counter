@@ -1,16 +1,21 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'com.google.devtools.ksp'
-
-apply from: '../android_common.gradle'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.google.devtools.ksp'
+}
 
 android {
     namespace 'com.ae.apps.messagecounter'
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.ae.apps.messagecounter"
-        versionCode rootProject.appVersions.versionCode
-        versionName rootProject.appVersions.versionName
+        minSdk 24
+        targetSdk 37
+        versionCode 600
+        versionName "6.0.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
         debug {
@@ -21,12 +26,22 @@ android {
         release {
             shrinkResources true
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro',
-                    'android-architecture-components.pro'
-        }
-        dev {
-            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    buildFeatures {
+        viewBinding true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    lint {
+        abortOnError false
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
         }
     }
     applicationVariants.configureEach { variant ->
@@ -34,6 +49,10 @@ android {
             outputFileName = "messageCounter-${variant.name}-${variant.versionName}-build-${variant.versionCode}.apk"
         }
     }
+}
+
+kotlin {
+    jvmToolchain(21)
 }
 
 ksp {
@@ -48,8 +67,6 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation project(':core')
-
     implementation 'androidx.core:core-ktx:1.19.1'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
