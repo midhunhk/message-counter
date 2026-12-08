@@ -121,7 +121,8 @@ The new site has to make installing from outside Play feel **safe, simple and ho
 - [x] New page following the structure above. Its only outside request is to the GitHub API for the latest release (version, date, size, APK link), and it falls back to the releases page
 - [x] New 6.0 screenshots (counter, ignore list, settings) from the Android 13 emulator
 - [ ] A social preview image for 6.0 (the page still uses the 4.x banner)
-- [ ] Translations: draft `de`, `es`, `fr` and `pt` in `website/i18n/`, reviewed by native speakers (the app's translators) before they are published
+- [x] Draft translations for `de`, `es`, `fr` and `pt` in `website/i18n/drafts/` (2026-12-08)
+- [ ] Native-speaker review of each draft, then move it to `website/i18n/` to publish it (see `website/i18n/drafts/README.md`)
 - [ ] Install guide screenshots on a current Android version
 - [ ] Release workflow fills in version, date, size, SHA-256 and the certificate fingerprint
 

@@ -18,3 +18,6 @@ Each language is a JSON file in `website/i18n/` named after its language code (`
 `es.json` …). Adding the file publishes the page at `/<code>/` and adds it to the language
 switcher. Any text missing from a translation is shown in English;
 `python website/build.py --missing` lists what is left to translate.
+
+Drafts waiting for review are in `website/i18n/drafts/` (see its README). They are only
+built with `--drafts`, for local previews.
