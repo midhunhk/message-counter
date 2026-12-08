@@ -19,12 +19,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.ae.apps.messagecounter.data.repositories.IgnoredNumbersRepository
 
+@Suppress("UNCHECKED_CAST")
 class IgnoredNumbersViewModelFactory(private val repository: IgnoredNumbersRepository)
     : ViewModelProvider.NewInstanceFactory() {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return modelClass.getConstructor(IgnoredNumbersViewModel::class.java).newInstance(repository)
+        return IgnoredNumbersViewModel(repository) as T
     }
-
-
 }

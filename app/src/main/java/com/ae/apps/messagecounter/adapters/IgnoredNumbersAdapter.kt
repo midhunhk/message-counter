@@ -15,6 +15,7 @@
  */
 package com.ae.apps.messagecounter.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -28,6 +29,12 @@ class IgnoredNumbersAdapter(
 ) : RecyclerView.Adapter<IgnoredNumbersAdapter.ListItemViewHolder>() {
 
     override fun getItemCount() = items.size
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun setItems(newItems: List<IgnoredNumber>) {
+        items = newItems
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListItemViewHolder {
         val binding =
@@ -51,27 +58,4 @@ class IgnoredNumbersAdapter(
             }
         }
     }
-
-    /*
-    class PaymentAdapter(private val paymentList: List<PaymentBean>) : RecyclerView.Adapter<PaymentAdapter.PaymentHolder>() {
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PaymentHolder {
-        val itemBinding = RowPaymentBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return PaymentHolder(itemBinding)
-    }
-
-    override fun onBindViewHolder(holder: PaymentHolder, position: Int) {
-        val paymentBean: PaymentBean = paymentList[position]
-        holder.bind(paymentBean)
-    }
-
-    override fun getItemCount(): Int = paymentList.size
-
-    class PaymentHolder(private val itemBinding: RowPaymentBinding) : RecyclerView.ViewHolder(itemBinding.root) {
-        fun bind(paymentBean: PaymentBean) {
-            itemBinding.tvPaymentInvoiceNumber.text = paymentBean.invoiceNumber
-            itemBinding.tvPaymentAmount.text = paymentBean.totalAmount
-        }
-    }
-}
-     */
 }

@@ -1,27 +1,21 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.devtools.ksp'
-
-apply from: '../android_common.gradle'
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'com.google.devtools.ksp'
+}
 
 android {
     namespace 'com.ae.apps.messagecounter'
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.ae.apps.messagecounter"
+        minSdk 24
+        targetSdk 37
+        versionCode 600
+        versionName "6.0.0"
 
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += [
-                        "room.schemaLocation":"$projectDir/schemas".toString(),
-                        "room.incremental":"true"
-                ]
-            }
-        }
-    }
-    buildFeatures {
-        viewBinding true
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
         debug {
@@ -32,61 +26,82 @@ android {
         release {
             shrinkResources true
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro',
-                    'android-architecture-components.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        dev {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+    }
+    buildFeatures {
+        viewBinding true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    lint {
+        abortOnError false
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
         }
     }
     applicationVariants.configureEach { variant ->
         variant.outputs.all { output ->
-            def galaxyVersionName = variant.versionName.replaceAll('\\.', '_')
-            outputFileName = "messageCounter-${variant.name}-${galaxyVersionName}-build-${variant.versionCode}.apk"
+            outputFileName = "messageCounter-${variant.name}-${variant.versionName}-build-${variant.versionCode}.apk"
         }
     }
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.incremental", "true")
+}
+
+// lib-aeapps core brings in Play In-App Review, which this app does not use.
+// Leaving it out keeps the app free of proprietary Google libraries (needed for F-Droid).
+configurations.configureEach {
+    exclude group: 'com.google.android.play'
+}
+
 dependencies {
-    //implementation project(path: ':core', configuration: 'default')
-    implementation project(':core')
-
-    implementation 'androidx.core:core-ktx:1.13.1'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
-    implementation "androidx.fragment:fragment-ktx:1.8.1"
+    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'androidx.fragment:fragment-ktx:1.9.1'
     implementation 'androidx.preference:preference-ktx:1.2.1'
-    implementation "androidx.constraintlayout:constraintlayout:2.1.4"
-    implementation 'androidx.work:work-runtime-ktx:2.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.work:work-runtime-ktx:2.10.1'
+    implementation 'com.google.android.material:material:1.14.0'
 
-    // lib-aeapps
-    implementation 'com.github.midhunhk.lib-aeapps:aeapps:v5.0.0-alpha.14'
-    implementation 'com.github.ae-app-labs:lib-anko-async:v0.10.8-rc.02'
+    // lib-aeapps: only the modules this app uses (the aggregate 'aeapps' artifact pulls in Play Billing)
+    def aeapps_version = 'v5.1.0'
+    implementation "com.github.midhunhk.lib-aeapps:core:$aeapps_version"
+    implementation "com.github.midhunhk.lib-aeapps:utilities:$aeapps_version"
+    implementation "com.github.midhunhk.lib-aeapps:contacts-api:$aeapps_version"
+    implementation "com.github.midhunhk.lib-aeapps:sms-api:$aeapps_version"
+    implementation "com.github.midhunhk.lib-aeapps:runtime-permissions:$aeapps_version"
 
-    def lifecycle_version = "2.6.1"
+    def lifecycle_version = '2.9.4'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-livedata-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel-savedstate:$lifecycle_version"
 
-    def room_version = "2.5.2"
+    def room_version = '2.8.5'
     implementation "androidx.room:room-runtime:$room_version"
-    annotationProcessor "androidx.room:room-compiler:$room_version"
+    implementation "androidx.room:room-ktx:$room_version"
     ksp "androidx.room:room-compiler:$room_version"
 
-    implementation deps.material
-    implementation deps.billingclient
-
-
-    testImplementation "junit:junit:4.13.2"
-    testImplementation "org.mockito:mockito-core:5.5.0"
-    testImplementation "org.robolectric:robolectric:4.10.3"
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.24.0'
+    testImplementation 'org.robolectric:robolectric:4.16'
     testImplementation "androidx.room:room-testing:$room_version"
 
-    androidTestImplementation 'org.mockito:mockito-android:5.5.0'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
- //   androidTestImplementation "org.hamcrest:hamcrest-core:$hamcrest_version"
- //   androidTestImplementation "org.hamcrest:hamcrest-integration:$hamcrest_version"
- //   androidTestImplementation "org.hamcrest:hamcrest-library:$hamcrest_version"
+    androidTestImplementation 'org.mockito:mockito-android:5.24.0'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
 }

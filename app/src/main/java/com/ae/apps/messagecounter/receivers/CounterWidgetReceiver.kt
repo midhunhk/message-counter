@@ -20,60 +20,52 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.widget.RemoteViews
 import com.ae.apps.messagecounter.MainActivity
 import com.ae.apps.messagecounter.R
 import com.ae.apps.messagecounter.data.business.MessageCounter
-import org.jetbrains.anko.doAsync
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
- * Update the widget
+ * Home screen widget showing messages sent today and in the current cycle.
  */
 class CounterWidgetReceiver : AppWidgetProvider() {
 
     companion object {
-        const val METHOD_SET_TEXT = "setText"
+        private const val TAG = "CounterWidgetReceiver"
     }
 
-    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager?, appWidgetIds: IntArray) {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
 
         val intent = Intent(context, MainActivity::class.java)
-        intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
         val pendingIntent = PendingIntent.getActivity(context, 0, intent,
             PendingIntent.FLAG_IMMUTABLE)
 
-        val messageCounter = MessageCounter.newInstance(context)
+        // Read the counts off the main thread and keep the receiver alive until done
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val sentDetails = MessageCounter.newInstance(context).getSentCountDetailsForWidget()
+                val sentCycle = sentDetails.sentCycle
+                val cycleLimit = sentDetails.cycleLimit
 
-        doAsync {
-            var remoteView: RemoteViews?
-            val sentDetails = messageCounter.getSentCountDetailsForWidget()
-            val sentCycle = sentDetails.sentCycle
-            val cycleLimit = sentDetails.cycleLimit
-
-            for (element in appWidgetIds) {
-                remoteView = RemoteViews(context.packageName, R.layout.widget_layout)
-
-                // update data here
-                remoteView.setCharSequence(R.id.widgetSentTodayText, METHOD_SET_TEXT, sentDetails.sentToday.toString())
-                remoteView.setCharSequence(R.id.widgetSentInCycleText, METHOD_SET_TEXT, "$sentCycle / $cycleLimit")
-                remoteView.setOnClickPendingIntent(R.id.appWidget, pendingIntent)
-
-                appWidgetManager?.updateAppWidget(element, remoteView)
+                for (widgetId in appWidgetIds) {
+                    val remoteView = RemoteViews(context.packageName, R.layout.widget_layout)
+                    remoteView.setTextViewText(R.id.widgetSentTodayText, sentDetails.sentToday.toString())
+                    remoteView.setTextViewText(R.id.widgetSentInCycleText, "$sentCycle / $cycleLimit")
+                    remoteView.setOnClickPendingIntent(R.id.appWidget, pendingIntent)
+                    appWidgetManager.updateAppWidget(widgetId, remoteView)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Widget update failed", e)
+            } finally {
+                pendingResult.finish()
             }
         }
-
-
-        /*
-        val preferenceRepository = PreferenceRepository.newInstance(PreferenceManager.getDefaultSharedPreferences(context))
-        val counterRepository = CounterRepository.getInstance(AppDatabase.getInstance(context).counterDao())
-        val ignoreNumbersRepository = IgnoredNumbersRepository.getInstance(AppDatabase.getInstance(context).ignoredNumbersDao())
-        val viewModel = CounterViewModel(counterRepository, ignoreNumbersRepository, preferenceRepository)
-*/
-
-        //val sentDetails = viewModel.getSentCountDetails().value
-
     }
 
 }

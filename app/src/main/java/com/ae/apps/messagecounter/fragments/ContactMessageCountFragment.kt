@@ -15,91 +15,107 @@
  */
 package com.ae.apps.messagecounter.fragments
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.ae.apps.messagecounter.R
 import com.ae.apps.messagecounter.adapters.ContactMessagesAdapter
 import com.ae.apps.messagecounter.data.viewmodels.ContactMessageViewModel
+import com.ae.apps.messagecounter.databinding.FragmentContactMessageCountBinding
 import com.ae.apps.messagecounter.models.ContactMessageInfo
 
+/**
+ * Top Senders: saved contacts you message with most. Needs access to contacts,
+ * which is asked for only when this screen is opened.
+ */
 class ContactMessageCountFragment : Fragment() {
 
     companion object {
         fun newInstance() = ContactMessageCountFragment()
     }
 
-    private lateinit var mViewModel: ContactMessageViewModel
-    private lateinit var mAdapter: ContactMessagesAdapter
-    private lateinit var mSentMessagesCount: List<ContactMessageInfo>
-    private lateinit var mReceivedMessagesCount: List<ContactMessageInfo>
+    private lateinit var viewModel: ContactMessageViewModel
+    private val adapter = ContactMessagesAdapter()
+    private var sentMessagesCount: List<ContactMessageInfo> = emptyList()
+    private var receivedMessagesCount: List<ContactMessageInfo> = emptyList()
+    private var _binding: FragmentContactMessageCountBinding? = null
+    private val binding get() = _binding!!
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                              savedInstanceState: Bundle?): View? {
-        return inflater.inflate(R.layout.fragment_contact_message_count, container, false)
-    }
+    private val contactsPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) loadData() else showContactsPermissionNeeded()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        initViewModel()
+        viewModel = ViewModelProvider(requireActivity())[ContactMessageViewModel::class.java]
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        mViewModel.getReceivedMessageContacts().removeObservers(this)
-        mViewModel.getSentMessageContacts().removeObservers(this)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View {
+        _binding = FragmentContactMessageCountBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
-    private fun initViewModel() {
-        // mViewModel = ViewModelProviders.of(requireActivity())[ContactMessageViewModel::class.java]
-        mAdapter = ContactMessagesAdapter(requireContext())
-    }
-
-    private fun initUI() {
-        //FIXME Fix later
-        /*
-        val recyclerView = list as EmptyRecyclerView
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val recyclerView = binding.list
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = mAdapter
-        recyclerView.setEmptyView(empty)
+        recyclerView.adapter = adapter
+        recyclerView.setEmptyView(binding.emptyListText)
 
-        mViewModel.getReceivedMessageContacts().observe(this, Observer {
-            run {
-                mReceivedMessagesCount = it!!
-                btnReceivedList.isEnabled = true
-            }
-        })
+        viewModel.getReceivedMessageContacts().observe(viewLifecycleOwner) {
+            receivedMessagesCount = it
+            binding.btnReceivedList.isEnabled = true
+            if (binding.btnReceivedList.isChecked) updateAdapter(receivedMessagesCount)
+        }
+        viewModel.getSentMessageContacts().observe(viewLifecycleOwner) {
+            sentMessagesCount = it
+            binding.btnSentList.isEnabled = true
+            binding.loadingProgressBar.visibility = View.GONE
+            if (!binding.btnReceivedList.isChecked) updateAdapter(sentMessagesCount)
+        }
 
-        mViewModel.getSentMessageContacts().observe(this, Observer {
-            run {
-                mSentMessagesCount = it!!
-                updateAdapter(mSentMessagesCount)
-                btnSentList.isEnabled = true
-            }
-        })
+        binding.btnSentList.isEnabled = false
+        binding.btnReceivedList.isEnabled = false
+        binding.btnSentList.setOnClickListener { updateAdapter(sentMessagesCount) }
+        binding.btnReceivedList.setOnClickListener { updateAdapter(receivedMessagesCount) }
 
-        btnSentList.isEnabled = false
-        btnReceivedList.isEnabled = false
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CONTACTS)
+            == PackageManager.PERMISSION_GRANTED) {
+            loadData()
+        } else {
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        }
+    }
 
-        btnSentList.setOnClickListener { updateAdapter(mSentMessagesCount) }
-        btnReceivedList.setOnClickListener { updateAdapter(mReceivedMessagesCount) }
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 
-        // Start to read the data
-        mViewModel.getContactMessageData(requireContext())
-         */
+    private fun loadData() {
+        binding.loadingProgressBar.visibility = View.VISIBLE
+        viewModel.getContactMessageData(requireContext())
+    }
+
+    private fun showContactsPermissionNeeded() {
+        binding.loadingProgressBar.visibility = View.GONE
+        binding.emptyListText.setText(R.string.str_contacts_permission_needed)
     }
 
     private fun updateAdapter(list: List<ContactMessageInfo>) {
-        //FIXME No time to fix
-        /*
         if (list.isEmpty()) {
-            emptyListText.setText(R.string.empty_list)
-        } else {
-            mAdapter.setItems(list)
+            binding.emptyListText.setText(R.string.empty_list)
         }
-
-         */
+        adapter.setItems(list)
     }
 }

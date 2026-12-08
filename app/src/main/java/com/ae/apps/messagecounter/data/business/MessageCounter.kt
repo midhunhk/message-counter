@@ -17,10 +17,9 @@ package com.ae.apps.messagecounter.data.business
 
 import android.content.Context
 import android.database.Cursor
-import android.net.Uri
-import android.preference.PreferenceManager
+import android.provider.Telephony
 import android.util.Log
-import com.ae.apps.lib.api.sms.utils.SmsApiConstants
+import androidx.preference.PreferenceManager
 import com.ae.apps.messagecounter.data.AppDatabase
 import com.ae.apps.messagecounter.data.models.SentCountDetails
 import com.ae.apps.messagecounter.data.preferences.PreferenceRepository
@@ -29,14 +28,13 @@ import com.ae.apps.messagecounter.data.repositories.IgnoredNumbersRepository
 import com.ae.apps.messagecounter.data.repositories.getDurationDateString
 import com.ae.apps.messagecounter.data.repositories.getIndexFromDate
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import org.jetbrains.anko.doAsync
-import java.util.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.util.Calendar
 
 /**
- * The logic for counting sent messages from SMS API and to update the database
- * for MessageCounter
+ * Counts sent messages from the SMS database into the app's own daily counters.
  */
 class MessageCounter(private val counterRepository: CounterRepository,
                      private val ignoreNumbersRepository: IgnoredNumbersRepository,
@@ -44,7 +42,10 @@ class MessageCounter(private val counterRepository: CounterRepository,
 
     companion object {
         private const val TAG = "MessageCounter"
-        private const val TIME_DELTA = 500
+
+        // Only one indexing pass at a time, whether it comes from the UI or the background job
+        private val indexLock = Mutex()
+
         fun newInstance(counterRepository: CounterRepository,
                         ignoreNumbersRepository: IgnoredNumbersRepository,
                         preferenceRepository: PreferenceRepository) = MessageCounter(counterRepository,
@@ -59,93 +60,70 @@ class MessageCounter(private val counterRepository: CounterRepository,
     }
 
     /**
-     * Index messages that are in the sms database that have not been counted before
+     * Count the sent messages that have not been counted before.
      *
-     * @param context The context used for accessing the SMS API
+     * @param context The context used for accessing the SMS database
+     * @return the number of messages added to the counters
      */
-    fun indexMessages(context: Context, observer: MessageCounterObserver?) {
-        // Prevent multiple indexing process to run at the same time
-        if (!preferenceRepository.isIndexInProcess()) {
-            doMessageIndex(context, observer)
-        } else {
-            Log.d(TAG, "Message Indexing in Process")
-        }
+    suspend fun indexMessages(context: Context): Int = withContext(Dispatchers.IO) {
+        indexLock.withLock { doMessageIndex(context) }
     }
 
-    private fun doMessageIndex(context: Context, observer: MessageCounterObserver?) {
+    private fun doMessageIndex(context: Context): Int {
         var newMessagesAdded = 0
-        var lastIndexedTimeStamp = ""
-        var lastIndexedMessageId = ""
+        var lastIndexedTimeStamp: String? = null
+        var lastIndexedMessageId: String? = null
 
-        doAsync {
-            val newMessagesCursor = getNewMessagesCursor(context)
-            try {
-                if (checkIfRowsPresent(newMessagesCursor)) {
-                    Log.d(TAG, "Messages to be processed")
-                    preferenceRepository.setIndexInProcess(true)
-                    // Since this method would be invoked multiple times when SMS database changes,
-                    // updating the lastSentTimeStamp to prevent duplicate reads
-                    preferenceRepository.setLastSentTimeStamp(getDeltaTimeStamp())
-                    val messageSentDate = Calendar.getInstance()
-                    do {
-                        // Convert this row into a Message object and handle multipart messages
-                        val message = getMessageFromCursor(newMessagesCursor!!)
+        try {
+            getNewMessagesCursor(context)?.use { cursor ->
+                val messageSentDate = Calendar.getInstance()
+                while (cursor.moveToNext()) {
+                    // Convert this row into a Message object and handle multipart messages
+                    val message = getMessageFromCursor(cursor)
+                    messageSentDate.timeInMillis = message.date.toLong()
 
-                        messageSentDate.timeInMillis = message.date.toLong()
-                        lastIndexedTimeStamp = message.date
-                        lastIndexedMessageId = message.id
-
-                        if (ignoreNumbersRepository.checkIfNumberIsNotIgnored(message.address)) {
-                            counterRepository.addCount(getIndexFromDate(messageSentDate.time),
-                                    message.messageCount)
-                            newMessagesAdded += message.messageCount
-                        }
-                    } while (newMessagesCursor!!.moveToNext())
+                    if (ignoreNumbersRepository.checkIfNumberIsNotIgnored(message.address)) {
+                        counterRepository.addCount(getIndexFromDate(messageSentDate.time),
+                                message.messageCount)
+                        newMessagesAdded += message.messageCount
+                    }
+                    lastIndexedTimeStamp = message.date
+                    lastIndexedMessageId = message.id
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, Log.getStackTraceString(e))
-            } finally {
-                newMessagesCursor?.close()
-                preferenceRepository.setHistoricMessageIndexed()
-                preferenceRepository.setIndexInProcess(false)
             }
-
-            if (newMessagesAdded > 0) {
-                preferenceRepository.setLastSentTimeStamp(lastIndexedTimeStamp)
-                preferenceRepository.setLastSentMessageId(lastIndexedMessageId)
-                observer?.onIndexCompleted()
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No access to the SMS database", e)
+        } catch (e: Exception) {
+            Log.e(TAG, "Indexing failed", e)
+        } finally {
+            // Remember the last message processed, so the next pass continues from there
+            // even when this one stopped part way
+            val timeStamp = lastIndexedTimeStamp
+            val messageId = lastIndexedMessageId
+            if (null != timeStamp && null != messageId) {
+                preferenceRepository.setLastSentTimeStamp(timeStamp)
+                preferenceRepository.setLastSentMessageId(messageId)
             }
+            preferenceRepository.setHistoricMessageIndexed()
         }
+        return newMessagesAdded
     }
-
-    /**
-     * Checks if there are any sent messages that are yet to be indexed
-     *
-     * @param context The context required for accessing the SMS API
-     */
-    fun checkIfUnIndexedMessagesExist(context: Context): Boolean {
-        val newMessagesCursor = getNewMessagesCursor(context)
-        val newMessagesExists = checkIfRowsPresent(newMessagesCursor)
-        newMessagesCursor?.close()
-        return newMessagesExists
-    }
-
-    private fun checkIfRowsPresent(cursor: Cursor?) = null != cursor &&
-            cursor.count > 0 && cursor.moveToFirst()
 
     private fun getNewMessagesCursor(context: Context): Cursor? {
         val lastMessageTimeStamp = preferenceRepository.getLastSentTimeStamp()
         val lastSentMessageId = preferenceRepository.getLastSentMessageId()
         return context.contentResolver.query(
-            Uri.parse(SmsApiConstants.URI_ALL),
+                Telephony.Sms.Sent.CONTENT_URI,
                 SMS_TABLE_PROJECTION,
-                SELECT_SENT_MESSAGES_AFTER_DATE + SELECT_SENT_MESSAGES_AFTER_LAST,
+                SELECT_SENT_MESSAGES_AFTER_LAST,
                 arrayOf(lastMessageTimeStamp, lastSentMessageId),
                 SORT_BY_DATE)
     }
 
-    private fun getDeltaTimeStamp() = (System.currentTimeMillis() + TIME_DELTA).toString()
-
+    /**
+     * Whether the sent count for the current cycle has reached the limit and the
+     * limit notification is turned on. Call this off the main thread.
+     */
     fun checkIfMessageLimitCrossed(): Boolean {
         if (preferenceRepository.messageLimitNotificationEnabled()) {
             val startIndex = getIndexFromDate(preferenceRepository.getCycleStartDate())
@@ -160,28 +138,19 @@ class MessageCounter(private val counterRepository: CounterRepository,
     }
 
     /**
-     * Reads the data from Repositories to be consumed by any widgets
-     * Make sure to call this from another thread since db access on main thread
-     * will not work
+     * Reads the data from Repositories to be consumed by any widgets.
+     * Call this off the main thread.
      */
     fun getSentCountDetailsForWidget(): SentCountDetails {
         val limit: Int = preferenceRepository.getMessageLimitValue()
         val cycleStartDate = preferenceRepository.getCycleStartDate()
         val today = Calendar.getInstance().time
-        var sentTodayCount = counterRepository.getCount(getIndexFromDate(today))
-        if (sentTodayCount == -1) sentTodayCount = 0
+        val sentTodayCount = counterRepository.getCount(getIndexFromDate(today)).coerceAtLeast(0)
         val sentCycleCount = counterRepository.getTotalCountSince(getIndexFromDate(cycleStartDate))
 
         return SentCountDetails(limit, sentTodayCount, sentCycleCount,
                 0, 0, 0,
                 getDurationDateString(cycleStartDate), "")
-    }
-
-    /**
-     * An interface that represents observers who are interested in the completion of indexing
-     */
-    interface MessageCounterObserver {
-        fun onIndexCompleted()
     }
 
 }

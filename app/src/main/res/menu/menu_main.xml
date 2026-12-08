@@ -23,12 +23,6 @@
         android:orderInCategory="100"
         android:title="@string/menu_title_about"/>
     <item
-        android:id="@+id/action_donate"
-        android:orderInCategory="150"
-        android:icon="@drawable/ic_donate"
-        app:showAsAction="never"
-        android:title="@string/menu_title_donate"/>
-    <item
         android:id="@+id/action_settings"
         android:orderInCategory="300"
         android:icon="@drawable/ic_settings"

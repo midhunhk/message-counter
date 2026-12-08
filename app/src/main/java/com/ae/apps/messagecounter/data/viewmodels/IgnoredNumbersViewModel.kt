@@ -17,31 +17,30 @@ package com.ae.apps.messagecounter.data.viewmodels
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ae.apps.messagecounter.data.models.IgnoredNumber
 import com.ae.apps.messagecounter.data.repositories.IgnoredNumbersRepository
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import org.jetbrains.anko.doAsync
 
 class IgnoredNumbersViewModel(private val repository: IgnoredNumbersRepository) : ViewModel() {
 
-    private var ignoredNumbers: MutableLiveData<List<IgnoredNumber>> = MutableLiveData()
+    private val ignoredNumbers: MutableLiveData<List<IgnoredNumber>> = MutableLiveData()
 
     fun getIgnoredNumbers() = ignoredNumbers
 
     init {
-        doAsync{
+        viewModelScope.launch(Dispatchers.IO) {
             readAllIgnoredNumbers()
         }
     }
 
-    private fun readAllIgnoredNumbers(){
-        getIgnoredNumbers().postValue(repository.getAllIgnoredNumbers())
+    private fun readAllIgnoredNumbers() {
+        ignoredNumbers.postValue(repository.getAllIgnoredNumbers())
     }
 
     fun ignoreNumber(ignoredContact: IgnoredNumber) {
-        doAsync{
+        viewModelScope.launch(Dispatchers.IO) {
             if (!repository.checkIfNumberIsIgnored(ignoredContact.ignoreNumber)) {
                 repository.ignoreNumber(ignoredContact)
                 readAllIgnoredNumbers()
@@ -49,11 +48,10 @@ class IgnoredNumbersViewModel(private val repository: IgnoredNumbersRepository) 
         }
     }
 
-    fun unIgnoreNumber(ignoredNumber:IgnoredNumber){
-        doAsync {
+    fun unIgnoreNumber(ignoredNumber: IgnoredNumber) {
+        viewModelScope.launch(Dispatchers.IO) {
             repository.unIgnoreNumber(ignoredNumber)
             readAllIgnoredNumbers()
         }
     }
-
 }

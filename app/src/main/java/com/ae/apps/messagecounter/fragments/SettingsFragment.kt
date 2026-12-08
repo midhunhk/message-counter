@@ -15,41 +15,53 @@
  */
 package com.ae.apps.messagecounter.fragments
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.preference.Preference
-import android.preference.PreferenceFragment
+import android.text.InputType
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.preference.CheckBoxPreference
+import androidx.preference.EditTextPreference
+import androidx.preference.PreferenceFragmentCompat
 import com.ae.apps.messagecounter.R
+import com.ae.apps.messagecounter.data.preferences.PREF_KEY_ENABLE_NOTIFICATION
 import com.ae.apps.messagecounter.data.preferences.PREF_KEY_MESSAGE_LIMIT_VALUE
 
-/**
- * Hosts the Preference fragment for the application
- *
- */
-class SettingsFragment : PreferenceFragment() {
+class SettingsFragment : PreferenceFragmentCompat() {
 
     companion object {
         fun newInstance() = SettingsFragment()
     }
 
-    fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        // We have one less preference for Android 7 and up
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            addPreferencesFromResource(R.xml.preferences_n_up)
-        } else {
-            addPreferencesFromResource(R.xml.preferences)
-        }
-
-        // Make sure that only valid numeric value is entered for message limit
-        val messageLimitPref = preferenceScreen.findPreference(PREF_KEY_MESSAGE_LIMIT_VALUE)
-        messageLimitPref.onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _: Preference, newValue: Any ->
-            try {
-                Integer.valueOf(newValue.toString())
-                true
-            } catch (e: NumberFormatException) {
-                false
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) {
+                findPreference<CheckBoxPreference>(PREF_KEY_ENABLE_NOTIFICATION)?.isChecked = false
             }
         }
-    }
 
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        setPreferencesFromResource(R.xml.preferences_n_up, rootKey)
+
+        // Make sure that only a valid number is entered for the message limit
+        findPreference<EditTextPreference>(PREF_KEY_MESSAGE_LIMIT_VALUE)?.apply {
+            setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER }
+            setOnPreferenceChangeListener { _, newValue ->
+                newValue.toString().toIntOrNull()?.let { it > 0 } ?: false
+            }
+        }
+
+        // Android 13 and up need permission to show the limit notification
+        findPreference<CheckBoxPreference>(PREF_KEY_ENABLE_NOTIFICATION)?.setOnPreferenceChangeListener { _, newValue ->
+            if (newValue == true && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            true
+        }
+    }
 }

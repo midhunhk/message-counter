@@ -44,12 +44,10 @@ Open the project in Android Studio
 ```
  
 ## Dependencies
- - kotlin-extensions
- - [lib-ae-apps](https://github.com/midhunhk/ae-apps-library)
- - [android-support-library](https://developer.android.com/topic/libraries/support-library/)
- - [android-architecture-components](https://developer.android.com/topic/libraries/architecture/)
- - ~~[anko library](https://github.com/Kotlin/anko)~~
- - [anko-async](https://github.com/ae-app-labs/lib-anko-async)
+ - [lib-aeapps](https://github.com/midhunhk/lib-aeapps)
+ - [AndroidX](https://developer.android.com/jetpack/androidx): Lifecycle, Room, WorkManager, Preference
+ - [Kotlin coroutines](https://github.com/Kotlin/kotlinx.coroutines)
+ - [Material Components](https://github.com/material-components/material-components-android)
 
 ## License
  Licensed under the Apache License, Version 2.0 (the "License");

@@ -15,71 +15,51 @@
  */
 package com.ae.apps.messagecounter.data.business
 
-import android.annotation.SuppressLint
 import android.database.Cursor
 import com.ae.apps.messagecounter.data.models.Message
 import com.ae.apps.messagecounter.data.repositories.getMessageCount
 
-const val COLUMN_NAME_PROTOCOL = "protocol"
 const val COLUMN_NAME_ID = "_id"
 const val COLUMN_NAME_DATE = "date"
 const val COLUMN_NAME_PERSON = "person"
 const val COLUMN_NAME_BODY = "body"
 const val COLUMN_NAME_ADDRESS = "address"
 
-val SMS_TABLE_PROJECTION = arrayOf(COLUMN_NAME_ID,
+val SMS_TABLE_PROJECTION = arrayOf(
+        COLUMN_NAME_ID,
         COLUMN_NAME_DATE,
-        COLUMN_NAME_PERSON,
         COLUMN_NAME_BODY,
-        COLUMN_NAME_PROTOCOL,
         COLUMN_NAME_ADDRESS)
 
 val SMS_TABLE_MINIMAL_PROJECTION = arrayOf(COLUMN_NAME_ID,
         COLUMN_NAME_ADDRESS,
         COLUMN_NAME_PERSON)
 
-val SMS_TABLE_ALL_PROJECTION = arrayOf(
-        COLUMN_NAME_ID,
-        COLUMN_NAME_DATE,
-        COLUMN_NAME_PERSON,
-        COLUMN_NAME_BODY,
-        COLUMN_NAME_PROTOCOL,
-        COLUMN_NAME_ADDRESS)
+/**
+ * Selection for messages in the sent box (content://sms/sent) that come after the last indexed message.
+ * Querying the sent box leaves out drafts, queued and failed messages.
+ */
+const val SELECT_SENT_MESSAGES_AFTER_LAST = "$COLUMN_NAME_DATE > ? AND $COLUMN_NAME_ID > ?"
 
-const val SELECT_SENT_MESSAGES_AFTER_DATE = "person is null and protocol is null and $COLUMN_NAME_DATE > ? "
-const val SELECT_SENT_MESSAGES_AFTER_LAST = "and _id > ?"
 const val SORT_BY_DATE = "$COLUMN_NAME_DATE ASC"
 
 const val DEFAULT_MESSAGE_COUNT = 1
+
 const val DEFAULT_INDEX_TIME_STAMP = "0"
 
-@SuppressLint("Range")
 fun getMessageFromCursor(cursor: Cursor): Message {
-    val messageId = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_ID))
-    val protocol = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_PROTOCOL))
-    val sentTime = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_DATE))
-    val body = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_BODY))
-    val address = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_ADDRESS))
+    val messageId = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME_ID))
+    val sentTime = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME_DATE))
+    val body = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME_BODY)) ?: ""
+    val address = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_NAME_ADDRESS)) ?: ""
 
     // Calculate the messages count for multipart messages
     val messagesCount = try {
-        getMessageCount(body)
+        getMessageCount(body).coerceAtLeast(DEFAULT_MESSAGE_COUNT)
     } catch (e: Exception) {
         // Skip any exceptions and use default value
         DEFAULT_MESSAGE_COUNT
     }
-    return Message(messageId, messagesCount, body, sentTime, protocol, address)
-}
 
-@SuppressLint("Range")
-fun getMessageForBackupFromCursor(cursor: Cursor): Message {
-    val messageId = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_ID))
-    val address = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_ADDRESS))
-    // person is null when they are not in the address book, eg: OTPs, Financial institutions etc
-    val person = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_PERSON))?: ""
-    val protocol = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_PROTOCOL))
-    val sentTime = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_DATE))
-    val body = cursor.getString(cursor.getColumnIndex(COLUMN_NAME_BODY))
-
-    return Message(messageId, 0, body, sentTime, protocol, address, person)
+    return Message(messageId, messagesCount, body, sentTime, null, address)
 }

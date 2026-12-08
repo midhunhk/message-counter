@@ -16,58 +16,40 @@
 package com.ae.apps.messagecounter.adapters
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.ae.apps.lib.common.models.ContactInfo
-import com.ae.apps.lib.common.models.MessageInfo
 import com.ae.apps.messagecounter.R
-import java.util.*
+import com.ae.apps.messagecounter.databinding.ListItemContactMessageBinding
+import com.ae.apps.messagecounter.models.ContactMessageInfo
 
-class ContactMessagesAdapter(private val context: Context) :
-        RecyclerView.Adapter<ContactMessagesAdapter.ViewHolder>() {
+class ContactMessagesAdapter : RecyclerView.Adapter<ContactMessagesAdapter.ViewHolder>() {
 
-    private var mItems: List<MessageInfo> = Collections.emptyList()
+    private var items: List<ContactMessageInfo> = emptyList()
 
     @SuppressLint("NotifyDataSetChanged")
-    fun setItems(items: List<MessageInfo>) {
-        mItems = items
+    fun setItems(newItems: List<ContactMessageInfo>) {
+        items = newItems
         notifyDataSetChanged()
     }
 
-    override fun getItemCount(): Int {
-        return mItems.size
-    }
+    override fun getItemCount(): Int = items.size
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContactMessagesAdapter.ViewHolder {
-        return ViewHolder(LayoutInflater.from(context)
-                .inflate(R.layout.list_item_contact_message, parent, false))
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
+        ViewHolder(ListItemContactMessageBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
-    override fun onBindViewHolder(holder: ContactMessagesAdapter.ViewHolder, position: Int) {
-        // TODO
-        /*
-        val item = mItems[position]
-        if (null == item.photo) {
-            holder.userProfile.setImageResource(R.drawable.profile_icon_4)
-        } else {
-            holder.userProfile.setImageBitmap(item.photo)
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
+
+    class ViewHolder(private val binding: ListItemContactMessageBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(item: ContactMessageInfo) {
+            val picture = item.contactInfo.picture
+            if (null == picture) {
+                binding.userProfileImage.setImageResource(R.drawable.profile_icon_4)
+            } else {
+                binding.userProfileImage.setImageBitmap(picture)
+            }
+            binding.contactNameText.text = item.contactInfo.name
+            binding.contactMessageCountText.text = item.messageCount.toString()
         }
-        holder.contactName.text = item.contactVo.name
-        holder.messageCount.text = item.messageCount.toString()
-
-         */
-    }
-
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        // TODO
-        /*
-        val userProfile = view.userProfileImage
-        val contactName = view.contactNameText
-        val messageCount = view.contactMessageCountText
-
-         */
     }
 }

@@ -15,13 +15,12 @@
  */
 package com.ae.apps.messagecounter.fragments
 
-
-import androidx.lifecycle.ViewModelProvider
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ae.apps.messagecounter.adapters.IgnoredNumbersAdapter
 import com.ae.apps.messagecounter.data.AppDatabase
@@ -31,54 +30,36 @@ import com.ae.apps.messagecounter.data.repositories.IgnoredNumbersRepository
 import com.ae.apps.messagecounter.data.viewmodels.IgnoredNumbersViewModel
 import com.ae.apps.messagecounter.data.viewmodels.IgnoredNumbersViewModelFactory
 import com.ae.apps.messagecounter.databinding.FragmentIgnoreNumbersBinding
-import java.util.*
 
 class IgnoreNumbersFragment : Fragment(), IgnoreContactListener {
 
     companion object {
-        fun newInstance(): IgnoreNumbersFragment {
-            return IgnoreNumbersFragment()
-        }
+        fun newInstance() = IgnoreNumbersFragment()
+        private const val DIALOG_TAG = "fragment_ignore_contact"
     }
 
     private lateinit var viewModel: IgnoredNumbersViewModel
     private lateinit var adapter: IgnoredNumbersAdapter
-    private lateinit var binding: FragmentIgnoreNumbersBinding
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        binding = FragmentIgnoreNumbersBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    private var _binding: FragmentIgnoreNumbersBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        initViewModel()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        //viewModel.getIgnoredNumbers().removeObservers(this)
-    }
-
-    private fun initViewModel() {
         val repository = IgnoredNumbersRepository.getInstance(
-            AppDatabase
-                .getInstance(requireContext()).ignoredNumbersDao()
+            AppDatabase.getInstance(requireContext()).ignoredNumbersDao()
         )
-        with(this){
-
-        }
-        val factory = IgnoredNumbersViewModelFactory(repository)
-
-        // viewModel = ViewModelProviders.of(this, factory).get(IgnoredNumbersViewModel::class.java)
-        adapter = IgnoredNumbersAdapter(Collections.emptyList(),this)
+        viewModel = ViewModelProvider(this, IgnoredNumbersViewModelFactory(repository))[IgnoredNumbersViewModel::class.java]
+        adapter = IgnoredNumbersAdapter(emptyList(), this)
     }
 
-    private fun initUI() {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View {
+        _binding = FragmentIgnoreNumbersBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         binding.btnShowIgnoreDialog.setOnClickListener { showSelectIgnoreContactDialog() }
 
         val recyclerView = binding.list
@@ -86,30 +67,26 @@ class IgnoreNumbersFragment : Fragment(), IgnoreContactListener {
         recyclerView.adapter = adapter
         recyclerView.setEmptyView(binding.emptyView)
 
-        // TODO
-        /*
-        viewModel.getIgnoredNumbers()
-                .observe(this, Observer { items ->
-                    run {
-                        adapter.setItems(items!!)
-                    }
-                })
-         */
+        viewModel.getIgnoredNumbers().observe(viewLifecycleOwner) { items ->
+            adapter.setItems(items)
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     private fun showSelectIgnoreContactDialog() {
-        val dialogFragment = IgnoreDialogFragment.newInstance()
-        //dialogFragment.setTargetFragment(this@IgnoreNumbersFragment, 300)
-        //dialogFragment.show(fragmentManager, "fragment_ignore_contact")
+        // Shown as a child so the dialog can reach this fragment as its listener
+        IgnoreDialogFragment.newInstance().show(childFragmentManager, DIALOG_TAG)
     }
 
     override fun onContactSelected(ignoredContact: IgnoredNumber) {
         viewModel.ignoreNumber(ignoredContact)
-        //adapter.notifyDataSetChanged()
     }
 
     override fun onIgnoredContactRemoved(ignoredContact: IgnoredNumber) {
         viewModel.unIgnoreNumber(ignoredContact)
-        //adapter.notifyDataSetChanged()
     }
 }

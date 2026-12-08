@@ -16,141 +16,130 @@
 package com.ae.apps.messagecounter
 
 import android.Manifest
-import android.annotation.TargetApi
-import android.os.Build
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Toast
+import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.ae.apps.lib.permissions.AbstractPermissionsAwareActivity
-import com.ae.apps.lib.permissions.PermissionsAwareComponent
-import com.ae.apps.messagecounter.core.analytics.AppAnalytics
 import com.ae.apps.messagecounter.data.preferences.PreferenceRepository
-import com.ae.apps.messagecounter.fragments.*
-import com.ae.apps.messagecounter.services.CounterServiceHelper
+import com.ae.apps.messagecounter.databinding.ActivityMainBinding
+import com.ae.apps.messagecounter.fragments.AboutFragment
+import com.ae.apps.messagecounter.fragments.ContactMessageCountFragment
+import com.ae.apps.messagecounter.fragments.IgnoreNumbersFragment
+import com.ae.apps.messagecounter.fragments.NoAccessFragment
+import com.ae.apps.messagecounter.fragments.SentCountFragment
+import com.ae.apps.messagecounter.fragments.SettingsFragment
+import com.ae.apps.messagecounter.work.SentMessagesWorker
 
 /**
  * Main Entry point to the application
  */
-class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareComponent, AppController,
-    AppRequestPermission {
+class MainActivity : AbstractPermissionsAwareActivity(), AppController, AppRequestPermission {
 
     companion object {
-        private const val PERMISSION_CHECK_REQUEST_CODE = 8000
-        private val PERMISSIONS: Array<String> = arrayOf(
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.READ_SMS
-        )
+        private val PERMISSIONS: Array<String> = arrayOf(Manifest.permission.READ_SMS)
     }
 
-    private var previousFragment: Fragment? = null
-    private var isSecondaryFragmentDisplayed = false
+    private lateinit var binding: ActivityMainBinding
     private lateinit var preferenceRepository: PreferenceRepository
-    private lateinit var appAnalytics: AppAnalytics
+    private var previousFragment: Fragment? = null
+    private var showingCounter = false
+
+    // Back from a secondary screen (About, Settings) returns to the previous main screen
+    private val backToPreviousScreen = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            previousFragment?.let { showFragmentContent(it) }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //binding = ActivityMainBinding.inflate(layoutInflater)
-        //setContentView(binding.root)
-
-        setContentView(R.layout.activity_main)
-
-        checkPermissions()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         preferenceRepository =
             PreferenceRepository.newInstance(PreferenceManager.getDefaultSharedPreferences(this))
 
-        appAnalytics = AppAnalytics.newInstance(baseContext)
-        appAnalytics.logAppStart(resources.getString(R.string.app_name))
+        onBackPressedDispatcher.addCallback(this, backToPreviousScreen)
+        setupBottomNavigation()
+        checkPermissions()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Access may have been granted from the system settings while away
+        if (!showingCounter && hasSmsPermission(this)) {
+            onPermissionsGranted()
+        }
     }
 
     override fun requiredPermissions() = PERMISSIONS
 
-    override fun invokeRequestPermissions() = reallyRequestForPermissions()
-
     override fun onPermissionsGranted() {
+        if (showingCounter) return
+        showingCounter = true
         preferenceRepository.saveRuntimePermissions(true)
+        binding.bottomNavigation.selectedItemId = R.id.action_counter
         showFragmentContent(SentCountFragment.newInstance())
-        setupBottomNavigation()
-        //bottom_navigation.selectedItemId = R.id.action_counter
-        // bottom_navigation.selectedItemId = R.id.action_list
 
-        manageMessageCounterService()
+        // Count new sent messages in the background, as they are sent
+        SentMessagesWorker.schedule(this)
     }
 
-    override fun onPermissionsDenied() = showPermissionsRequiredView()
-
-    @TargetApi(Build.VERSION_CODES.M)
-    private fun reallyRequestForPermissions() =
-        requestPermissions(requiredPermissions(), PERMISSION_CHECK_REQUEST_CODE)
-
     override fun showPermissionsRequiredView() {
+        showingCounter = false
         preferenceRepository.saveRuntimePermissions(false)
         showFragmentContent(NoAccessFragment.newInstance())
     }
 
-    /*
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+    override fun invokeRequestPermissions() {
+        val permission = Manifest.permission.READ_SMS
+        if (preferenceRepository.hasAskedForSmsPermission() && !shouldShowRequestPermissionRationale(permission)) {
+            // Android no longer shows the dialog after the user said no twice, so open the app's settings
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null)))
+        } else {
+            preferenceRepository.setAskedForSmsPermission()
+            super.invokeRequestPermissions()
+        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
         return true
     }
 
-    override fun onBackPressed() {
-        if (isSecondaryFragmentDisplayed && null != previousFragment) {
-            isSecondaryFragmentDisplayed = false
-            showFragmentContent(previousFragment!!)
-        } else {
-            super.onBackPressed()
-        }
-    }
-
-     */
-
-
-    fun onOptionsItemSelected(item: MenuItem?): Any {
-        val id = item?.itemId
-
-        if (id == android.R.id.home) {
-            if (null != previousFragment) {
-                showFragmentContent(previousFragment!!)
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressedDispatcher.onBackPressed()
+                return true
             }
-            return true
-        }
-        if (id == R.id.action_about) {
-            appAnalytics.logScreenView(AboutFragment::class.java.name)
-            showFragmentContent(AboutFragment.newInstance(), false)
-            return true
-        }
-        if (id == R.id.action_donate) {
-            appAnalytics.logScreenView(DonationsFragment::class.java.name)
-            showFragmentContent(DonationsFragment.newInstance(), false)
-        }
-        if (id == R.id.action_settings) {
-            appAnalytics.logScreenView(SettingsFragment::class.java.name)
-            Toast.makeText(baseContext, " No Settings Frag", Toast.LENGTH_SHORT).show()
-            // showFragmentContent(SettingsFragment.newInstance(), false)
-        }
-        if (id == R.id.action_share) {
-            startActivity(getShareIntent(this))
-            return true
-        }
-        return item.let {
-            if (it != null) {
-                super.onOptionsItemSelected(it)
+            R.id.action_about -> {
+                showFragmentContent(AboutFragment.newInstance(), false)
+                return true
+            }
+            R.id.action_settings -> {
+                navigateTo(R.id.action_settings)
+                return true
+            }
+            R.id.action_share -> {
+                startActivity(Intent.createChooser(getShareIntent(this), item.title))
+                return true
             }
         }
-    }
-
-    private fun manageMessageCounterService() {
-        CounterServiceHelper.monitorMessagesInBackground(this)
+        return super.onOptionsItemSelected(item)
     }
 
     override fun navigateTo(id: Int) {
         if (id == R.id.action_settings) {
-            Toast.makeText(baseContext, " No Settings Frag", Toast.LENGTH_SHORT).show()
-            //showFragmentContent(SettingsFragment.newInstance(), false)
+            showFragmentContent(SettingsFragment.newInstance(), false)
         }
     }
 
@@ -159,39 +148,31 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
             .replace(R.id.container, fragment)
             .commit()
 
+        val isNoAccess = fragment is NoAccessFragment
         if (primaryFragment) {
-            isSecondaryFragmentDisplayed = false
             supportActionBar?.setDisplayHomeAsUpEnabled(false)
-            supportActionBar?.setDisplayShowHomeEnabled(false)
-            // We don't show the bottom nav for NoAccessFragment
-            /*
-                        if(fragment::class.java == NoAccessFragment::class.java){
-                bottom_navigation.visibility = View.GONE
-            } else {
-                bottom_navigation.visibility = View.VISIBLE
-            }
-             */
+            // The bottom navigation is only useful once the app has access
+            binding.bottomNavigation.visibility = if (isNoAccess) View.GONE else View.VISIBLE
             previousFragment = fragment
+            backToPreviousScreen.isEnabled = false
         } else {
-            isSecondaryFragmentDisplayed = true
             supportActionBar?.setDisplayHomeAsUpEnabled(true)
-            supportActionBar?.setDisplayShowHomeEnabled(true)
-            //bottom_navigation.visibility = View.GONE
+            binding.bottomNavigation.visibility = View.GONE
+            backToPreviousScreen.isEnabled = true
         }
     }
 
     private fun setupBottomNavigation() {
-        /*
-                bottom_navigation.setOnNavigationItemSelectedListener { item ->
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.action_ignore -> showFragmentContent(IgnoreNumbersFragment.newInstance())
                 R.id.action_counter -> showFragmentContent(SentCountFragment.newInstance())
-                R.id.action_list -> showFragmentContent(SmsBackupFragment.newInstance())
-                // R.id.action_list -> showFragmentContent(ContactMessageCountFragment.newInstance())
+                R.id.action_ignore -> showFragmentContent(IgnoreNumbersFragment.newInstance())
+                R.id.action_list -> showFragmentContent(ContactMessageCountFragment.newInstance())
             }
             true
         }
-         */
+        // Selecting the current tab again does nothing
+        binding.bottomNavigation.setOnItemReselectedListener { }
     }
 }
 

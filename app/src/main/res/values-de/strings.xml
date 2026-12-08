@@ -16,9 +16,6 @@
   -->
 <resources>
     <string name="app_name">Nachrichtenzähler</string>
-    <string name="app_version">Version 4.1.2</string>
-    <string name="app_code_name">Xingtian</string>
-    <string name="app_release_date">May 2019</string>
     <string name="app_desc">Message Counter zeigt Nachrichten Posteingangsstatistiken und Anzahl der Nachrichten von jedem Ihrer Kontakte an.</string>
     <string name="app_disclaim">Haftungsausschluss: Diese App wird für pädagogische Zwecke erstellt und hat daher keine Garantie oder Unterstützung. Da undokumentierte Android-APIs verwendet werden, funktioniert diese App möglicherweise nicht wie erwartet auf allen Geräten.</string>
     <string name="app_developer_info">Entworfen und entwickelt bei ae Labs</string>
@@ -29,11 +26,9 @@
     <string name="title_sent_list">Liste</string>
     <string name="title_counter">Zähler</string>
     <string name="title_ignore">Ignore</string>
-    <string name="title_backup">Backup</string>
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Einstellungen</string>
-    <string name="menu_title_donate">Spenden</string>
     <string name="menu_title_share">Sag deinen Freunden</string>
     <string name="menu_title_about">Über</string>
     <string name="menu_title_license">Lizenz</string>
@@ -59,15 +54,6 @@
     <string name="str_today">HEUTE</string>
     <string name="str_cycle">ZYKLUS</string>
 
-    <!-- strings for donate v3.1 -->
-    <string name="str_donate_title">Spenden</string>
-    <string name="str_donate_text">Message Counter ist ein Open-Source-Projekt in meiner Freizeit entwickelt. Jede Art von Beitrag hilft bei der Hinzufügung von Features oder Swat Bugs. Vielen Dank!</string>
-    <string name="str_donate_disclaimer">Spenden werden nicht anstelle von zusätzlichen Features sein. Google nimmt 30% der Einkäufe als Transaktionsgebühren in Anspruch.</string>
-    <string name="str_donate_thanks">Danke für die Spende!</string>
-    <string name="str_donate_fail">Spende fehlgeschlagen Bitte versuchen Sie es später noch einmal.</string>
-    <string name="str_donate_small">Kaufen Sie mir eine Schokolade</string>
-    <string name="str_donate_medium">Kaufen Sie mir eine Eiscreme</string>
-    <string name="str_donate_large">Kaufen Sie mich Abendessen</string>
     <string name="str_sent_this_week">Gesendet diese Woche</string>
 
     <!-- added for 3.3.0 -->
@@ -100,13 +86,4 @@
     <string name="str_ignore_number_delete">Löschen</string>
 
     <!-- 4.2.0 -->
-    <string name="str_sms_backup_btn_backup">Jetzt Sichern</string>
-    <string name="str_sms_backup_btn_restore">Wiederherstellen</string>
-    <string name="str_sms_backup_title">BACKUP</string>
-    <string name="str_sms_backup_schedule_backups">BACKUP-ZEITPLAN</string>
-    <string name="str_sms_backup_schedule_status_none">Nicht Geplant</string>
-    <string name="str_sms_backup_status">Backup Status : %1$s</string>
-    <string name="str_sms_backup_status_none">Keine backups</string>
-    <string name="str_sms_backup_locations">Sichern auf : Gerät</string>
-    <string name="str_sms_backup_encryption_note">Nachrichten, die Informationen intern gespeichert und verschlüsselt.</string>
 </resources>
