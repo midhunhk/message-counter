@@ -95,6 +95,8 @@ Follow-up in lib-aeapps: move Play In-App Review out of the `core` module so app
 - Note: when Android reports the app as force-stopped, WorkManager reschedules instead of running, so a message sent right after is counted on the next SMS or when the app is opened. Nothing is lost
 
 ### Phase 3 — Release
+- [x] Register `com.ae.apps.messagecounter` for Android developer verification: Registered and Verified in the Play Console (2026-12-08)
+- [ ] Confirm the GitHub release signing key is one of the registered keys; if not, register it by uploading an APK signed with it (see [website plan](website-plan.md#developer-verification))
 - [ ] Signed release APK attached to the v6.0.0 GitHub release (keep the same signing key so existing sideload users can update)
 - [ ] Update `README.md`, the wiki FAQ and *Alternate Sources*, and the gh-pages site with direct download links
 - [ ] Submit to IzzyOnDroid, then F-Droid

@@ -1,7 +1,7 @@
 <p><strong>:warning: This project is currently on hold due to the updated Google Play Policies that restrict apps using the SMS Database on the device from being uploaded to the Google Play Store. </strong>
 <br /><a href="https://github.com/midhunhk/message-counter/wiki/FAQ">Read more on the project's FAQ.</a></p> 
 <br />
-<img alt="message counter" src="https://github.com/midhunhk/message-counter/blob/gh-pages/resources/v4/promo_wyvern.png"/>
+<img alt="message counter" src="docs/resources/v4/promo_wyvern.png"/>
 
 [![Release](https://img.shields.io/github/release/midhunhk/message-counter.svg)](https://github.com/midhunhk/message-counter/releases) 
 [![GitHub commits](https://img.shields.io/github/commits-since/midhunhk/message-counter/v4.1.2.svg)](https://github.com/midhunhk/message-counter) 
@@ -26,7 +26,7 @@ It is now entirely rewritten in Kotlin and makes use of Android Architecture Com
 - No Advertisements
 
 ## Screenshots
-<img alt="Message Counter" src="https://github.com/midhunhk/message-counter/blob/gh-pages/resources/v4/screenshots/en/en-01.png" width="250"/> <img alt="Ignore Numbers" src="https://github.com/midhunhk/message-counter/blob/gh-pages/resources/v4/screenshots/en/en-02.png" width="250"/> <img alt="Message Statistics" src="https://github.com/midhunhk/message-counter/blob/gh-pages/resources/v4/screenshots/en/en-03.png" width="250"/> 
+<img alt="Message Counter" src="docs/resources/v4/screenshots/en/en-01.png" width="250"/> <img alt="Ignore Numbers" src="docs/resources/v4/screenshots/en/en-02.png" width="250"/> <img alt="Message Statistics" src="docs/resources/v4/screenshots/en/en-03.png" width="250"/> 
 
 ## Google Play Compliance
 In order to comply with the latest Google Play policies surrounding the use of certain permissions, 
