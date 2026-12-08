@@ -1,6 +1,6 @@
 # Message Counter Website — Modernization Plan
 
-Site: https://midhunhk.com/message-counter/ · Source: `docs/` on `master`, deployed by `.github/workflows/pages.yml` · Status: hosting moved, new page not built yet
+Site: https://midhunhk.com/message-counter/ · Source: `docs/` on `master`, deployed by `.github/workflows/pages.yml` · Status: new page built (English), translations next
 
 ## Why
 
@@ -43,7 +43,7 @@ The new site has to make installing from outside Play feel **safe, simple and ho
 
 ## Principles
 
-1. **Only official sources.** List only channels the developer controls or publishes to directly: GitHub Releases, IzzyOnDroid and F-Droid once listed, and Obtainium for updates from GitHub. Say clearly: "Don't download Message Counter from any other site."
+1. **Only official sources.** List only channels the developer controls or publishes to directly. At launch that is **GitHub Releases only** (decided 2026-12-08), plus Obtainium, which installs from those same releases. IzzyOnDroid and F-Droid may be added later. Say clearly: "Don't download Message Counter from any other site."
 2. **Explain before asking.** First what the app does, then why it isn't on Play, then why it is safe, then how to install.
 3. **Show, don't just claim.** Link to the source code, show the permission list, publish the signing certificate fingerprint, and link to independent checks (IzzyOnDroid's scanner, VirusTotal).
 4. **Prepare people for Android's warnings.** Show each install screen they will see and what to tap.
@@ -84,14 +84,15 @@ The new site has to make installing from outside Play feel **safe, simple and ho
 
 ## Technical approach
 
-- **One static page.** Hand-written HTML and CSS, no framework, and no JavaScript beyond small extras.
-  - Self-hosted Lato font (the app's font).
+- **One static page per language.** Hand-written HTML and CSS, no framework, and no JavaScript beyond small extras.
+  - System fonts, so there are no font files to host or download.
   - Light and dark mode through `prefers-color-scheme`.
   - Responsive, accessible (WCAG AA contrast, real headings, alt text), and under 300 KB on first load.
 - **Links that stay current.**
   - Release APK assets get a stable name, e.g. `message-counter.apk`, alongside the versioned one.
   - The Download button points to `https://github.com/midhunhk/message-counter/releases/latest/download/message-counter.apk`.
   - Version, date, size and checksums are filled in by the release workflow, or as a fallback by a small script reading the GitHub API, which degrades gracefully.
+- **Languages** (decided): one generated page per language, built by `website/build.py` from `website/template.html` and the strings in `website/i18n/<code>.json`. English is at `/`, other languages at `/<code>/` (for example `/de/`), with `hreflang` links for search engines and a language switcher in the header. No automatic redirect: visitors pick their language. Missing strings fall back to English, and `build.py --missing` lists them. The Pages workflow runs the build before publishing.
 - **Where the site lives** (decided): the `docs/` folder on `master`, published by the GitHub Actions workflow `.github/workflows/pages.yml` whenever `docs/` changes. The site, the app and the release can change in one pull request, and the release workflow can update the version numbers.
 - **Clean up.** Remove `oldsite/`, `resources/v3`, unused images and the old favicon set. Keep one favicon set from the app icon.
 - **Metadata.** Open Graph and Twitter card tags with a preview image, a proper `<title>` and description, and `SoftwareApplication` structured data so search results show the app correctly.
@@ -117,8 +118,11 @@ The new site has to make installing from outside Play feel **safe, simple and ho
 
 ### Build
 - [x] Hosting: current site copied from `gh-pages` into `docs/` (without `oldsite/` and the v2/v3 images), Pages workflow added, README images now load from `docs/`
-- [ ] New page following the structure above, with no third-party requests
-- [ ] New 6.0 screenshots and a social preview image
+- [x] New page following the structure above. Its only outside request is to the GitHub API for the latest release (version, date, size, APK link), and it falls back to the releases page
+- [x] New 6.0 screenshots (counter, ignore list, settings) from the Android 13 emulator
+- [ ] A social preview image for 6.0 (the page still uses the 4.x banner)
+- [x] Draft translations for `de`, `es`, `fr` and `pt` in `website/i18n/drafts/` (2026-12-08)
+- [ ] Native-speaker review of each draft, then move it to `website/i18n/` to publish it (see `website/i18n/drafts/README.md`)
 - [ ] Install guide screenshots on a current Android version
 - [ ] Release workflow fills in version, date, size, SHA-256 and the certificate fingerprint
 
@@ -150,9 +154,9 @@ Decided: register Message Counter, so installs from GitHub keep the normal flow 
 
 ## Open questions
 
-1. **Signing key**: is the key for GitHub releases the same one the old 4.x GitHub APKs used? Then those users can update in place.
-2. **Social links**: keep the Facebook and Instagram links in the header?
-3. **Languages**: English only at launch, or translate the download and safety sections into the app's 4 other languages (de, es, fr, pt)?
+1. **Signing key**: is the key for GitHub releases the same one the old 4.x GitHub APKs used? Then those users can update in place. It also decides whether the page's "registered with developer verification" line holds for the GitHub APK.
+
+Decided on 2026-12-08: no social links on the site; GitHub Releases is the only download source at launch; the site supports other languages through generated per-language pages.
 
 ## References
 
