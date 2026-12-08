@@ -18,7 +18,6 @@ package com.ae.apps.messagecounter
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import com.ae.apps.messagecounter.core.analytics.AppAnalytics
 import com.ae.apps.messagecounter.fragments.MigrateFragment
 
 class MainActivity : AppCompatActivity() {
@@ -28,9 +27,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         init()
-
-        AppAnalytics.newInstance(baseContext)
-            .logAppStart(resources.getString(R.string.app_name))
     }
 
     private fun init() {

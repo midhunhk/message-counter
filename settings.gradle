@@ -39,6 +39,6 @@ dependencyResolutionManagement {
 }
 rootProject.name = "message-counter"
 
-//include ':app'
+include ':app'
 include ':core'
 include ':app-legacy'

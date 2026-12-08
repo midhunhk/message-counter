@@ -32,7 +32,6 @@
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Configurações</string>
-    <string name="menu_title_donate">Doar</string>
     <string name="menu_title_share">Compartilhe este aplicativo</string>
     <string name="menu_title_about">Sobre</string>
     <string name="menu_title_license">Licença</string>
@@ -60,15 +59,6 @@
     <string name="str_today">HOJE</string>
     <string name="str_cycle">CICLO</string>
 
-    <!-- strings for donate v3.1 -->
-    <string name="str_donate_title">doar</string>
-    <string name="str_donate_text">Mensagem Contador é um projeto open source desenvolvido em meu tempo livre. Qualquer tipo de contribuição ajuda a adicionar recursos ou bugs Swat. Obrigado!</string>
-    <string name="str_donate_disclaimer">Doações não estará em vez de recursos adicionais. Google leva 30% das compras como taxas de transação.</string>
-    <string name="str_donate_thanks">Obrigado por doar!</string>
-    <string name="str_donate_fail">Doação falhou. Por favor, tente novamente mais tarde.</string>
-    <string name="str_donate_small">Compre-me um chocolate</string>
-    <string name="str_donate_medium">Compre-me um gelado</string>
-    <string name="str_donate_large">Compre-me Jantar</string>
     <string name="str_sent_this_week">Enviado esta semana</string>
 
     <!-- added for 3.3.0 -->

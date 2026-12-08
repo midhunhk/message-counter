@@ -32,7 +32,6 @@
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Réglages</string>
-    <string name="menu_title_donate">Faire un don</string>
     <string name="menu_title_share">Partagez cette appli</string>
     <string name="menu_title_about">Sur</string>
     <string name="menu_title_license">Licence</string>
@@ -60,15 +59,6 @@
     <string name="str_today">UJOURD\'HUI</string>
     <string name="str_cycle">CYCLE</string>
 
-    <!-- strings for donate v3.1 -->
-    <string name="str_donate_title">donner</string>
-    <string name="str_donate_text">Compteur de Messages est un projet open source développé dans mon temps libre. Toute sorte de contribution permet d\'ajouter des fonctionnalités ou des bugs de Swat. Merci!</string>
-    <string name="str_donate_disclaimer">Les dons ne seront pas à la place des fonctionnalités supplémentaires. Google prend 30% des achats que des frais de transaction.</string>
-    <string name="str_donate_thanks">Merci pour le don!</string>
-    <string name="str_donate_fail">Donation échoué. S\'il vous plaît réessayer plus tard.</string>
-    <string name="str_donate_small">Achetez-moi un chocolat</string>
-    <string name="str_donate_medium">Achetez-moi une glace</string>
-    <string name="str_donate_large">Achetez-moi Dîner</string>
     <string name="str_sent_this_week">Envoyé cette semaine</string>
 
     <!-- added for 3.3.0 -->

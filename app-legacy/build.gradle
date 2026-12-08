@@ -1,7 +1,5 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.devtools.ksp'
 apply from: '../android_common.gradle'
 
 android {
@@ -9,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId "com.ae.apps.messagecounter"
-        versionCode 425
-        versionName "5.1.1"
+        versionCode rootProject.appVersions.versionCode
+        versionName rootProject.appVersions.versionName
     }
     buildTypes {
         debug {
@@ -21,11 +19,11 @@ android {
         release {
             shrinkResources true
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         dev {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     applicationVariants.configureEach { variant ->
@@ -38,9 +36,9 @@ android {
 dependencies {
     implementation project(':core')
 
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
-    implementation 'androidx.core:core-ktx:1.13.1'
-    implementation "androidx.fragment:fragment-ktx:1.8.1"
-    implementation "androidx.constraintlayout:constraintlayout:2.1.4"
-    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.fragment:fragment-ktx:1.9.1'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation 'com.google.android.material:material:1.14.0'
 }

@@ -26,7 +26,6 @@ import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.ae.apps.lib.permissions.AbstractPermissionsAwareActivity
 import com.ae.apps.lib.permissions.PermissionsAwareComponent
-import com.ae.apps.messagecounter.core.analytics.AppAnalytics
 import com.ae.apps.messagecounter.data.preferences.PreferenceRepository
 import com.ae.apps.messagecounter.fragments.*
 import com.ae.apps.messagecounter.services.CounterServiceHelper
@@ -48,7 +47,6 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
     private var previousFragment: Fragment? = null
     private var isSecondaryFragmentDisplayed = false
     private lateinit var preferenceRepository: PreferenceRepository
-    private lateinit var appAnalytics: AppAnalytics
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,9 +59,6 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
 
         preferenceRepository =
             PreferenceRepository.newInstance(PreferenceManager.getDefaultSharedPreferences(this))
-
-        appAnalytics = AppAnalytics.newInstance(baseContext)
-        appAnalytics.logAppStart(resources.getString(R.string.app_name))
     }
 
     override fun requiredPermissions() = PERMISSIONS
@@ -119,16 +114,10 @@ class MainActivity : AbstractPermissionsAwareActivity(), PermissionsAwareCompone
             return true
         }
         if (id == R.id.action_about) {
-            appAnalytics.logScreenView(AboutFragment::class.java.name)
             showFragmentContent(AboutFragment.newInstance(), false)
             return true
         }
-        if (id == R.id.action_donate) {
-            appAnalytics.logScreenView(DonationsFragment::class.java.name)
-            showFragmentContent(DonationsFragment.newInstance(), false)
-        }
         if (id == R.id.action_settings) {
-            appAnalytics.logScreenView(SettingsFragment::class.java.name)
             Toast.makeText(baseContext, " No Settings Frag", Toast.LENGTH_SHORT).show()
             // showFragmentContent(SettingsFragment.newInstance(), false)
         }

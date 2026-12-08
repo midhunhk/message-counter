@@ -33,7 +33,6 @@
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Einstellungen</string>
-    <string name="menu_title_donate">Spenden</string>
     <string name="menu_title_share">Sag deinen Freunden</string>
     <string name="menu_title_about">Über</string>
     <string name="menu_title_license">Lizenz</string>
@@ -59,15 +58,6 @@
     <string name="str_today">HEUTE</string>
     <string name="str_cycle">ZYKLUS</string>
 
-    <!-- strings for donate v3.1 -->
-    <string name="str_donate_title">Spenden</string>
-    <string name="str_donate_text">Message Counter ist ein Open-Source-Projekt in meiner Freizeit entwickelt. Jede Art von Beitrag hilft bei der Hinzufügung von Features oder Swat Bugs. Vielen Dank!</string>
-    <string name="str_donate_disclaimer">Spenden werden nicht anstelle von zusätzlichen Features sein. Google nimmt 30% der Einkäufe als Transaktionsgebühren in Anspruch.</string>
-    <string name="str_donate_thanks">Danke für die Spende!</string>
-    <string name="str_donate_fail">Spende fehlgeschlagen Bitte versuchen Sie es später noch einmal.</string>
-    <string name="str_donate_small">Kaufen Sie mir eine Schokolade</string>
-    <string name="str_donate_medium">Kaufen Sie mir eine Eiscreme</string>
-    <string name="str_donate_large">Kaufen Sie mich Abendessen</string>
     <string name="str_sent_this_week">Gesendet diese Woche</string>
 
     <!-- added for 3.3.0 -->

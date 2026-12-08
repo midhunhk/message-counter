@@ -33,7 +33,6 @@
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Configuración</string>
-    <string name="menu_title_donate">Donar</string>
     <string name="menu_title_share">Comparte esta aplicación</string>
     <string name="menu_title_about">Acerca de</string>
     <string name="menu_title_license">Licensia</string>
@@ -59,15 +58,6 @@
     <string name="str_today">HOY</string>
     <string name="str_cycle">CICLO</string>
 
-    <!-- strings for donate v3.1 -->
-    <string name="str_donate_title">donar</string>
-    <string name="str_donate_text">Contador de Mensajes es un proyecto de código abierto desarrollado en mi tiempo libre. Cualquier tipo de contribución ayuda a añadir características o bugs swat. Gracias!</string>
-    <string name="str_donate_disclaimer">Las donaciones no estarán en lugar de características adicionales. Google tiene el 30% de las compras como las comisiones por transacciones.</string>
-    <string name="str_donate_thanks">Gracias por la donación de usted!</string>
-    <string name="str_donate_fail">Donación falló. Por favor, inténtelo de nuevo más tarde.</string>
-    <string name="str_donate_small">Cómprame un chocolate</string>
-    <string name="str_donate_medium">Cómprame un helado</string>
-    <string name="str_donate_large">Cómprame Cena</string>
     <string name="str_sent_this_week">Enviada esta semana</string>
 
     <!-- added for 3.3.0 -->
