@@ -67,8 +67,6 @@ dependencies {
     implementation "com.github.midhunhk.lib-aeapps:contacts-api:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:sms-api:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:runtime-permissions:$aeapps_version"
-    // To be replaced with coroutines in Phase 2
-    implementation 'com.github.ae-app-labs:lib-anko-async:v0.10.8-rc.02'
 
     def lifecycle_version = '2.9.4'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"

@@ -16,9 +16,6 @@
   -->
 <resources>
     <string name="app_name">du Compteur de Messages</string>
-    <string name="app_version">Version 4.1.2</string>
-    <string name="app_release_date">May 2019</string>
-    <string name="app_code_name">Xingtian</string>
     <string name="app_desc">Compteur de messages affiche les messages statistiques de la boîte de réception et le nombre de messages à partir de chacun de vos contacts. Le code source de ce projet est disponible à GitHub. Tra en utilisant Google Translate.</string>
     <string name="app_disclaim">Avertissement: Cette application est créé à des fins éducatives et en tant que telle n\'a pas de garantie ou de soutien. Depuis papiers API Android sont utilisées, cette application peut ne pas fonctionner comme prévu sur tous les appareils.</string>
     <string name="app_developer_info">Conçu et développé au ae labs</string>
@@ -28,7 +25,6 @@
     <string name="title_sent_list">Liste</string>
     <string name="title_counter">Compteur</string>
     <string name="title_ignore">Ignorer</string>
-    <string name="title_backup">Sauvegarde</string>
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Réglages</string>
@@ -91,13 +87,4 @@
     <string name="str_ignore_number_delete">Supprimer</string>
 
     <!-- 4.2.0 -->
-    <string name="str_sms_backup_btn_backup">La Sauvegarde Maintenant</string>
-    <string name="str_sms_backup_btn_restore">Restauration</string>
-    <string name="str_sms_backup_title">SAUVEGARDE</string>
-    <string name="str_sms_backup_schedule_backups">PLANIFICATION DE LA SAUVEGARDE</string>
-    <string name="str_sms_backup_schedule_status_none">Pas Prévu</string>
-    <string name="str_sms_backup_status">L\'État de la sauvegarde : %1$s</string>
-    <string name="str_sms_backup_status_none">Pas de sauvegardes</string>
-    <string name="str_sms_backup_locations">La sauvegarde de l\'Appareil</string>
-    <string name="str_sms_backup_encryption_note">Les Messages d\'information est stockée en interne et chiffré.</string>
 </resources>

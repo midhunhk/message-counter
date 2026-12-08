@@ -53,12 +53,7 @@ class IgnoreDialogFragment : AppCompatDialogFragment(R.layout.fragment_add_ignor
 
     override fun onStart() {
         super.onStart()
-        /*
-        if (null != dialog.window) {
-            dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-
-         */
+        dialog?.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun initUI() {
@@ -80,11 +75,9 @@ class IgnoreDialogFragment : AppCompatDialogFragment(R.layout.fragment_add_ignor
     }
 
     private fun updateWithSelectedContact(ignoredNumber: IgnoredNumber) {
-        if (targetFragment is IgnoreContactListener) {
-            (targetFragment as IgnoreContactListener).onContactSelected(ignoredNumber)
-        } else {
-            throw RuntimeException("must implement the interface IgnoreDialogListener")
-        }
+        val listener = parentFragment as? IgnoreContactListener
+            ?: throw IllegalStateException("Parent fragment must implement IgnoreContactListener")
+        listener.onContactSelected(ignoredNumber)
     }
 
     private fun validateIgnoredNumber(): IgnoredNumber {

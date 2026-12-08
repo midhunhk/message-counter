@@ -9,6 +9,7 @@
 /projectFilesBackup
 .externalNativeBuild
 /gradle.properties
+guides/stats
 
 app-legacy/release
 app/release

@@ -21,31 +21,29 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ae.apps.lib.api.contacts.ContactsApiGateway
 import com.ae.apps.lib.api.contacts.impl.ContactsApiGatewayImpl
 import com.ae.apps.lib.api.contacts.types.ContactInfoFilterOptions
-import com.ae.apps.lib.api.sms.utils.SmsApiConstants
-import com.ae.apps.lib.common.models.ContactInfo
-import com.ae.apps.lib.common.utils.ValueComparator
 import com.ae.apps.messagecounter.data.business.COLUMN_NAME_ADDRESS
 import com.ae.apps.messagecounter.data.business.SMS_TABLE_MINIMAL_PROJECTION
 import com.ae.apps.messagecounter.models.ContactMessageInfo
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import org.jetbrains.anko.doAsync
-import java.util.*
+import android.provider.Telephony
 import kotlin.system.measureTimeMillis
 
-
 /**
- * ViewModel that processes and holds the data for showing Sent and Received message counts
+ * Counts sent and received messages per saved contact, for the Top Senders screen.
  */
 class ContactMessageViewModel : ViewModel() {
 
-    private var sentMessageContacts: MutableLiveData<List<ContactMessageInfo>> = MutableLiveData()
+    companion object {
+        private const val TAG = "ContactMessageViewModel"
+    }
 
-    private var receivedMessageContacts: MutableLiveData<List<ContactMessageInfo>> = MutableLiveData()
+    private val sentMessageContacts: MutableLiveData<List<ContactMessageInfo>> = MutableLiveData()
+    private val receivedMessageContacts: MutableLiveData<List<ContactMessageInfo>> = MutableLiveData()
 
     fun getSentMessageContacts(): LiveData<List<ContactMessageInfo>> = sentMessageContacts
 
@@ -53,86 +51,52 @@ class ContactMessageViewModel : ViewModel() {
 
     fun getContactMessageData(context: Context) {
         if (null == sentMessageContacts.value || null == receivedMessageContacts.value) {
-            computeMessageCounts(context)
+            computeMessageCounts(context.applicationContext)
         }
     }
 
     private fun computeMessageCounts(context: Context) {
-        /*
-        val contactManager: AeContactManager = ContactManager.Builder(context.contentResolver, context.resources)
-                .addContactsWithPhoneNumbers(true)
-                .build()
-        */
-        val contactsApi: ContactsApiGateway = ContactsApiGatewayImpl.Builder(context)
-            .build()
-        doAsync {
-            val timeToFetchAllContacts = measureTimeMillis {
-                contactsApi.initialize(ContactInfoFilterOptions.of(false))
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val contactsApi: ContactsApiGateway = ContactsApiGatewayImpl.Builder(context).build()
+                val timeToProcessData = measureTimeMillis {
+                    contactsApi.initialize(ContactInfoFilterOptions.of(false))
+                    val sentMessages = getContactMessageCountMap(context, contactsApi, Telephony.Sms.Sent.CONTENT_URI)
+                    val receivedMessages = getContactMessageCountMap(context, contactsApi, Telephony.Sms.Inbox.CONTENT_URI)
+                    sentMessageContacts.postValue(getContactMessagesList(contactsApi, sentMessages))
+                    receivedMessageContacts.postValue(getContactMessagesList(contactsApi, receivedMessages))
+                }
+                Log.d(TAG, "timeToProcessData = $timeToProcessData")
+            } catch (e: SecurityException) {
+                Log.w(TAG, "No access to contacts or messages", e)
+                sentMessageContacts.postValue(emptyList())
+                receivedMessageContacts.postValue(emptyList())
             }
-            val timeToProcessData = measureTimeMillis {
-                val sentMessages = getContactMessageCountMap(context, contactsApi, SmsApiConstants.URI_SENT) // SMSManager.SMS_URI_SENT
-                val receivedMessages = getContactMessageCountMap(context, contactsApi, SmsApiConstants.URI_INBOX) // SMSManager.SMS_URI_INBOX
-
-                val sentContactMessages = getContactMessagesList(contactsApi, sentMessages)
-                val receivedContactMessages = getContactMessagesList(contactsApi, receivedMessages)
-
-                sentMessageContacts.postValue(sentContactMessages)
-                receivedMessageContacts.postValue(receivedContactMessages)
-            }
-
-            Log.d("ContactMessageViewModel", "timeToFetchAllContacts = $timeToFetchAllContacts")
-            Log.d("ContactMessageViewModel", "timeToProcessData = $timeToProcessData")
         }
     }
 
     private fun getContactMessagesList(contactsApi: ContactsApiGateway,
-                                       messageCountMap: MutableMap<String, Int>): List<ContactMessageInfo> {
-        val contactMessages: MutableList<ContactMessageInfo> = ArrayList()
-        messageCountMap.onEach {
-            // ContactMessageInfo
-            val contactMessageVo = ContactMessageInfo(contactsApi.getContactInfo(it.key), it.value)
-            contactMessages.add(contactMessageVo)
-        }
-        return contactMessages
-    }
+                                       messageCountMap: Map<String, Int>): List<ContactMessageInfo> =
+        messageCountMap.entries
+            .sortedByDescending { it.value }
+            .mapNotNull { entry ->
+                contactsApi.getContactInfo(entry.key)?.let { ContactMessageInfo(it, entry.value) }
+            }
 
-    /**
-     * Returns a sorted map of ContactId and MessageCount for the URI specified
-     */
     private fun getContactMessageCountMap(context: Context,
                                           contactsApi: ContactsApiGateway,
-                                          uri: String): MutableMap<String, Int> {
+                                          uri: Uri): Map<String, Int> {
         val addressMessageCount = mutableMapOf<String, Int>()
-        val cursor = context.contentResolver.query(
-                Uri.parse(uri),
-                SMS_TABLE_MINIMAL_PROJECTION,
-                null, null, null)
-        if (null != cursor && cursor.count > 0 && cursor.moveToFirst()) {
-            val addressIndex: Int = cursor.getColumnIndex(COLUMN_NAME_ADDRESS)
-            do {
-                val address = cursor.getString(addressIndex)
+        context.contentResolver.query(uri, SMS_TABLE_MINIMAL_PROJECTION, null, null, null)?.use { cursor ->
+            val addressIndex: Int = cursor.getColumnIndexOrThrow(COLUMN_NAME_ADDRESS)
+            while (cursor.moveToNext()) {
+                val address = cursor.getString(addressIndex) ?: continue
                 // Converting an address from SMS table to corresponding ContactID from Contacts table
-                val contactId: String? = contactsApi.getContactIdFromAddress(address)
-                // contactId would be null when the contact is not a saved contact
-                if (null != contactId) {
-                    if (addressMessageCount.containsKey(contactId)) {
-                        val value = addressMessageCount[contactId]
-                        val newValue = value!! + 1
-                        addressMessageCount[contactId] = newValue
-                    } else {
-                        addressMessageCount[contactId] = 1
-                    }
-                }
-            } while (cursor.moveToNext())
+                // contactId is null when the address is not a saved contact
+                val contactId: String = contactsApi.getContactIdFromAddress(address) ?: continue
+                addressMessageCount[contactId] = (addressMessageCount[contactId] ?: 0) + 1
+            }
         }
-        cursor?.close()
-        return sort(addressMessageCount)
+        return addressMessageCount
     }
-
-    private fun sort(source: MutableMap<String, Int>): MutableMap<String, Int> {
-        val sortedMap = TreeMap<String, Int>(ValueComparator(source))
-        sortedMap.putAll(source)
-        return sortedMap
-    }
-
 }

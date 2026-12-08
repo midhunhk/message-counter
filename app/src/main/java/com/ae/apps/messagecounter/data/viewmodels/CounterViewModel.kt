@@ -19,38 +19,34 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ae.apps.messagecounter.data.business.MessageCounter
 import com.ae.apps.messagecounter.data.models.SentCountDetails
 import com.ae.apps.messagecounter.data.preferences.PreferenceRepository
 import com.ae.apps.messagecounter.data.repositories.*
-import kotlinx.coroutines.DelicateCoroutinesApi
-import org.jetbrains.anko.doAsync
-import java.util.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.util.Calendar
 
-/**
- * ViewModel for holding the data for SentCountFragment
- */
 class CounterViewModel(
     private val counterRepository: CounterRepository,
     private val ignoreNumbersRepository: IgnoredNumbersRepository,
     private val preferenceRepository: PreferenceRepository
-) : ViewModel(), MessageCounter.MessageCounterObserver {
+) : ViewModel() {
 
-    private var sentCountDetails1: MutableLiveData<SentCountDetails> = MutableLiveData()
+    private val sentCountDetails: MutableLiveData<SentCountDetails> = MutableLiveData()
 
-    fun getSentCountDetails(): LiveData<SentCountDetails> = sentCountDetails1
+    fun getSentCountDetails(): LiveData<SentCountDetails> = sentCountDetails
 
-    @OptIn(DelicateCoroutinesApi::class)
     fun readSentCountDataFromRepository() {
-        val limit: Int = preferenceRepository.getMessageLimitValue()
-        val cycleStartDate = preferenceRepository.getCycleStartDate()
-        val today = Calendar.getInstance().time
+        viewModelScope.launch(Dispatchers.IO) {
+            val limit: Int = preferenceRepository.getMessageLimitValue()
+            val cycleStartDate = preferenceRepository.getCycleStartDate()
+            val today = Calendar.getInstance().time
 
-        doAsync {
             val prevCycleStartDate = getPrevCycleStartDate(cycleStartDate)
             val prevCycle = getCycleSentCount(prevCycleStartDate)
-            var sentTodayCount = counterRepository.getCount(getIndexFromDate(today))
-            if (sentTodayCount == -1) sentTodayCount = 0
+            val sentTodayCount = counterRepository.getCount(getIndexFromDate(today)).coerceAtLeast(0)
             val sentCycleCount =
                 counterRepository.getTotalCountSince(getIndexFromDate(cycleStartDate))
             val lastCycleCount = counterRepository.getTotalCountBetween(
@@ -62,32 +58,31 @@ class CounterViewModel(
             val startYearCount =
                 counterRepository.getTotalCountSince(getIndexFromDate(getYearStartDate()))
 
-            val sentCountDetails = SentCountDetails(
-                limit, sentTodayCount, sentCycleCount,
-                startWeekCount, startYearCount, lastCycleCount,
-                getDurationDateString(cycleStartDate),
-                getDurationDateString(prevCycleStartDate)
+            sentCountDetails.postValue(
+                SentCountDetails(
+                    limit, sentTodayCount, sentCycleCount,
+                    startWeekCount, startYearCount, lastCycleCount,
+                    getDurationDateString(cycleStartDate),
+                    getDurationDateString(prevCycleStartDate)
+                )
             )
-            sentCountDetails1.postValue(sentCountDetails)
         }
     }
 
     /**
-     * Index messages that are in the sms database that have not been counted before
-     *
-     * @param context The context used for accessing the SMS API
+     * Count any sent messages not counted yet (for example sent before the app was installed),
+     * then refresh the totals.
      */
     fun indexMessages(context: Context) {
-        val messageCounter = MessageCounter.newInstance(
-            counterRepository,
-            ignoreNumbersRepository,
-            preferenceRepository
-        )
-        messageCounter.indexMessages(context, this)
+        val appContext = context.applicationContext
+        viewModelScope.launch {
+            val messageCounter = MessageCounter.newInstance(
+                counterRepository,
+                ignoreNumbersRepository,
+                preferenceRepository
+            )
+            messageCounter.indexMessages(appContext)
+            readSentCountDataFromRepository()
+        }
     }
-
-    override fun onIndexCompleted() {
-        readSentCountDataFromRepository()
-    }
-
 }

@@ -31,11 +31,9 @@ class CounterRepository private constructor(private val counterDao:CounterDao) {
                 }
     }
 
+    /** Adds to the count for a day. Call this off the main thread. */
     fun addCount(dateIndex: String, sentCount:Int){
-        runOnIoThread {
-            val counter = Counter(dateIndex, sentCount)
-            counterDao.insertOrUpdate(counter)
-        }
+        counterDao.insertOrUpdate(Counter(dateIndex, sentCount))
     }
 
     fun getCount(dateIndex: String) =

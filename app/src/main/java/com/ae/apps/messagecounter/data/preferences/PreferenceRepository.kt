@@ -42,7 +42,8 @@ class PreferenceRepository private constructor(private val preferences: SharedPr
         if (calendar.get(Calendar.DATE) < cycleStart) {
             calendar.add(Calendar.MONTH, -1)
         }
-        calendar.set(Calendar.DATE, cycleStart)
+        // Months shorter than the start day start their cycle on their last day
+        calendar.set(Calendar.DATE, minOf(cycleStart, calendar.getActualMaximum(Calendar.DATE)))
         return calendar.time
     }
 
@@ -74,21 +75,17 @@ class PreferenceRepository private constructor(private val preferences: SharedPr
             .putBoolean(PREF_KEY_VALID_RUN_TIME_PERMISSIONS, value)
             .apply()
 
+    fun hasAskedForSmsPermission() = preferences.getBoolean(PREF_KEY_SMS_PERMISSION_ASKED, false)
+
+    fun setAskedForSmsPermission() = preferences.edit()
+            .putBoolean(PREF_KEY_SMS_PERMISSION_ASKED, true)
+            .apply()
+
     fun getSettingsHintReviewed() = preferences.getBoolean(PREF_KEY_SETTINGS_HINT_REVIEWED, false)
 
     fun setSettingsHintReviewed() = preferences.edit()
             .putBoolean(PREF_KEY_SETTINGS_HINT_REVIEWED, true)
             .apply()
 
-    fun isIndexInProcess() = preferences.getBoolean(PREF_KEY_INDEX_IN_PROCESS, false)
 
-    fun setIndexInProcess(indexStatus:Boolean) = preferences.edit()
-            .putBoolean(PREF_KEY_INDEX_IN_PROCESS, indexStatus)
-            .apply()
-
-    fun getLastBackupTime() = preferences.getLong(PREF_KEY_LAST_BACKUP_TIME, 0)
-
-    fun setLastBackupTime(backupTime:Long) = preferences.edit()
-            .putLong(PREF_KEY_LAST_BACKUP_TIME, backupTime)
-            .apply()
 }

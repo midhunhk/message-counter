@@ -16,9 +16,6 @@
   -->
 <resources>
     <string name="app_name">Mensagem Contador</string>
-    <string name="app_version">versão 4.1.2</string>
-    <string name="app_release_date">May 2019</string>
-    <string name="app_code_name">Xingtian</string>
     <string name="app_desc">Mensagem Contador exibe mensagens da caixa de entrada estatísticas e número de mensagens de cada um dos seus contatos. Este projeto de código \'s fonte está disponível no GitHub.</string>
     <string name="app_disclaim">Disclaimer: Este aplicativo é criado para fins educativos e como tal tem nenhuma garantia ou apoio. Desde APIs do Android sem documentos são utilizados, este aplicativo pode não funcionar como esperado em todos os dispositivos.</string>
     <string name="app_developer_info">Desenhado e desenvolvido em ae labs</string>
@@ -28,7 +25,6 @@
     <string name="title_sent_list">Lista</string>
     <string name="title_counter">Contador</string>
     <string name="title_ignore">Ignorar</string>
-    <string name="title_backup">Copia</string>
 
     <!-- Menu Strings -->
     <string name="menu_title_settings">Configurações</string>
@@ -91,13 +87,4 @@
     <string name="str_ignore_number_delete">Apagar</string>
 
     <!-- 4.2.0 -->
-    <string name="str_sms_backup_btn_backup">Cópia De Segurança Agora</string>
-    <string name="str_sms_backup_btn_restore">Restauração</string>
-    <string name="str_sms_backup_title">CÓPIA de segurança</string>
-    <string name="str_sms_backup_schedule_backups">AGENDAMENTO DE CÓPIAS DE SEGURANÇA</string>
-    <string name="str_sms_backup_schedule_status_none">Não Agendada</string>
-    <string name="str_sms_backup_status">Estado da cópia de segurança : %1$s</string>
-    <string name="str_sms_backup_status_none">cópias de segurança</string>
-    <string name="str_sms_backup_locations">Backup em : Dispositivo</string>
-    <string name="str_sms_backup_encryption_note">Mensagens de informação é armazenada internamente e criptografada.</string>
 </resources>

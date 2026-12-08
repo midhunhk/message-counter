@@ -25,26 +25,16 @@
         app:showAsAction="ifRoom" />
 
     <item
-        android:id="@+id/action_list"
-        android:enabled="true"
-        android:icon="@drawable/nav_icon_backup"
-        android:title="@string/title_backup"
-        app:showAsAction="ifRoom" />
-
-
-    <item
         android:id="@+id/action_ignore"
         android:enabled="true"
         android:icon="@drawable/nav_icon_ignore"
         android:title="@string/title_ignore"
         app:showAsAction="ifRoom" />
 
-    <!--
-        <item
+    <item
         android:id="@+id/action_list"
         android:enabled="true"
         android:icon="@drawable/nav_icon_list"
         android:title="@string/title_sent_list"
         app:showAsAction="ifRoom" />
-    -->
 </menu>

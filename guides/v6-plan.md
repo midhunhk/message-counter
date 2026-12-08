@@ -1,6 +1,6 @@
 # Message Counter 6.0 — Revival Plan
 
-Branch: `zaratan` · Target version: **6.0.0** · Status: Phase 1 done, Phase 2 next
+Branch: `zaratan` · Target version: **6.0.0** · Status: Phases 1 and 2 done, Phase 3 next
 
 ## Why
 
@@ -78,14 +78,21 @@ Options considered:
 
 Follow-up in lib-aeapps: move Play In-App Review out of the `core` module so apps don't need the exclude.
 
-### Phase 2 — Bring the counter back
-- [ ] Restore `READ_SMS` and the telephony `uses-feature` (`required="false"`) in the manifest
-- [ ] Replace `doAsync` with coroutines and remove `lib-anko-async`
-- [ ] Replace the long-running `SMSObserverService` with a `JobScheduler`/WorkManager job triggered when the SMS content URI changes. Android 8+ background limits make a background service unreliable
-- [ ] Bring back the boot/package-replaced receivers only if the job approach still needs them
-- [ ] Restore the widget and the limit notification (handle the `POST_NOTIFICATIONS` runtime permission on Android 13+)
-- [ ] Permission flow: explain why the app needs SMS access before asking, and handle "denied" (`NoAccessFragment`)
-- [ ] Test on Android 10, 13, 14, 15 and 16
+### Phase 2 — Bring the counter back ✅ (done on `zaratan`)
+- [x] Restore `READ_SMS` and the optional telephony `uses-feature`. `READ_CONTACTS` is now asked only when Top Senders is opened, so the counter needs SMS access alone
+- [x] Replace `doAsync` with coroutines (`viewModelScope`, `withContext(Dispatchers.IO)`, `goAsync` in the widget) and remove `lib-anko-async`
+- [x] Replace `SMSObserverService` and `CounterJobService` with `SentMessagesWorker`, a WorkManager job triggered by changes to `content://sms`. Each run queues the next one. WorkManager keeps it across reboots, so `BootCompletedReceiver` and `RECEIVE_BOOT_COMPLETED` are gone. `PackageReplacedReceiver` now listens for `MY_PACKAGE_REPLACED`, which manifest receivers still get on Android 8+
+- [x] Indexing reads the sent box (`content://sms/sent`) instead of all messages, so drafts and failed messages are no longer counted. A mutex replaces the "index in process" preference, which could get stuck if the app was killed mid-index. Progress is saved even if a pass stops part way
+- [x] Restore the widget and the limit notification. The notification now fires once, when the limit is reached, rather than for every message after it. Turning it on in Settings asks for `POST_NOTIFICATIONS` on Android 13+
+- [x] Permission flow: the explanation screen comes first. If the user has said no twice, the button opens the app's system settings, and the counter appears as soon as access is granted there
+- [x] Port every screen from the removed Kotlin synthetic views to view binding: counter, ignore list and its dialog, Top Senders, About, Settings (now `PreferenceFragmentCompat`), and the bottom navigation and menu in `MainActivity`
+- [x] Fixed on the way: `PendingIntent` without `FLAG_IMMUTABLE` (crashes on Android 12+), the ignore-list view-model factory crash, a cycle start day of 29–31 rolling into the next month, and the stale "Version 4.2.0 (Yeti)" in About
+- [x] Removed the unfinished SMS backup feature (`SmsBackupFragment`, `data/smsbackup`, its strings and icon). It never shipped and is still in git history
+- [x] The Share menu now links to the latest GitHub release instead of Google Play
+- Tested on an Android 13 emulator, debug build and the R8-minified release build: permission deny, allow and re-ask; counting existing messages on first run; counting in the background when the app is not open; a 2-part message counted as 2; ignored numbers skipped; Settings saved; limit notification shown once; Top Senders with a saved contact; About and Back
+- [ ] Not tested yet: Android 10 and Android 14–16 (no emulator images installed for those), the home screen widget on a launcher, and edge-to-edge layout, which Android 15+ enforces for apps targeting SDK 35+
+- [ ] Translations (de, es, fr, pt) still describe the old permission text (SMS *and* contacts required)
+- Note: when Android reports the app as force-stopped, WorkManager reschedules instead of running, so a message sent right after is counted on the next SMS or when the app is opened. Nothing is lost
 
 ### Phase 3 — Release
 - [ ] Signed release APK attached to the v6.0.0 GitHub release (keep the same signing key so existing sideload users can update)

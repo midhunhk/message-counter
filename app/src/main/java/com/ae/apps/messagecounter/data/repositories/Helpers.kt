@@ -20,18 +20,13 @@ import android.telephony.SmsMessage
 import com.ae.apps.messagecounter.data.models.Cycle
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.Executors
 
-private val IO_EXECUTOR = Executors.newSingleThreadExecutor()
 private val DATE_INDEX_FORMAT = SimpleDateFormat("yyMMdd", Locale.getDefault())
 private val DATE_DISPLAY_FORMAT = SimpleDateFormat("dd MMM", Locale.getDefault())
 
 /**
  * Utility method to run blocks on a dedicated background thread, used for io/database work.
  */
-fun runOnIoThread(f: () -> Unit) {
-    IO_EXECUTOR.execute(f)
-}
 
 /**
  * Returns the index from the a given date

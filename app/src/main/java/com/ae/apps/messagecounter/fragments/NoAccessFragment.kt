@@ -21,46 +21,43 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.DefaultLifecycleObserver
 import com.ae.apps.messagecounter.AppRequestPermission
 import com.ae.apps.messagecounter.databinding.FragmentNoAccessBinding
 
-class NoAccessFragment : Fragment(), DefaultLifecycleObserver {
+/**
+ * Explains why the app needs access to SMS, with a button to grant it.
+ */
+class NoAccessFragment : Fragment() {
 
     companion object {
-        fun newInstance(): NoAccessFragment {
-            return NoAccessFragment()
-        }
+        fun newInstance() = NoAccessFragment()
     }
 
     private lateinit var permissionsAwareContext: AppRequestPermission
-    private lateinit var binding: FragmentNoAccessBinding
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        binding = FragmentNoAccessBinding.inflate(inflater, container, false)
-        return binding.root
-    }
+    private var _binding: FragmentNoAccessBinding? = null
+    private val binding get() = _binding!!
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
-
-        try {
-            permissionsAwareContext = activity as AppRequestPermission
-        } catch (ex: ClassCastException) {
-            throw IllegalAccessException("Parent ${activity.toString()} must implement AppRequestPermission interface")
-        }
+        permissionsAwareContext = context as? AppRequestPermission
+            ?: throw IllegalStateException("Parent $context must implement AppRequestPermission")
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super<Fragment>.onCreate(savedInstanceState)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View {
+        _binding = FragmentNoAccessBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         binding.btnRequestPermissions.setOnClickListener {
             permissionsAwareContext.invokeRequestPermissions()
         }
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 }

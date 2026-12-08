@@ -21,15 +21,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import com.ae.apps.messagecounter.receivers.CounterWidgetReceiver
-import com.ae.apps.messagecounter.services.SMSObserverService
-//import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 
 fun getShareIntent(context: Context): Intent {
     val shareIntent = Intent()
     shareIntent.action = Intent.ACTION_SEND
     shareIntent.type = "text/plain"
-    shareIntent.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.app_play_store_url))
+    shareIntent.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.app_download_url))
     shareIntent.putExtra(Intent.EXTRA_TITLE, context.getString(R.string.menu_title_share))
     shareIntent.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.app_name))
     return shareIntent
@@ -58,13 +59,9 @@ fun getWidgetUpdateIntent(context: Context): Intent {
 fun getStartActivityIntent(context:Context, requestCode:Int): PendingIntent{
     val resultIntent = Intent(context, MainActivity::class.java)
     return PendingIntent
-            .getActivity(context, requestCode, resultIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+            .getActivity(context, requestCode, resultIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 }
-/*
-fun getOpenSourceLicenceDisplayIntent(context: Context): Intent {
-    return Intent(context, OssLicensesMenuActivity::class.java)
-}
-*/
 fun getViewSourceIntent(context: Context): Intent {
     return createIntentForURI(context.getString(R.string.app_github_source_url))
 }
@@ -73,12 +70,12 @@ fun getViewFaqIntent(context: Context): Intent {
     return createIntentForURI(context.getString(R.string.app_faq_url))
 }
 
-fun getMessageCounterServiceIntent(context: Context): Intent {
-    return Intent(context, SMSObserverService::class.java)
-}
-
 private fun createIntentForURI(url: String): Intent {
     val intent = Intent(Intent.ACTION_VIEW)
     intent.data = Uri.parse(url)
     return intent
 }
+
+fun hasSmsPermission(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) ==
+            PackageManager.PERMISSION_GRANTED
