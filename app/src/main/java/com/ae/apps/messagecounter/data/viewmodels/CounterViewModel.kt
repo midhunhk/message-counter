@@ -41,11 +41,12 @@ class CounterViewModel(
     fun readSentCountDataFromRepository() {
         viewModelScope.launch(Dispatchers.IO) {
             val limit: Int = preferenceRepository.getMessageLimitValue()
+            val cycleStartDay = preferenceRepository.getCycleStartDay()
             val cycleStartDate = preferenceRepository.getCycleStartDate()
             val today = Calendar.getInstance().time
 
-            val prevCycleStartDate = getPrevCycleStartDate(cycleStartDate)
-            val prevCycle = getCycleSentCount(prevCycleStartDate)
+            val prevCycleStartDate = getPrevCycleStartDate(cycleStartDate, cycleStartDay)
+            val prevCycle = getCycleSentCount(prevCycleStartDate, cycleStartDay)
             val sentTodayCount = counterRepository.getCount(getIndexFromDate(today)).coerceAtLeast(0)
             val sentCycleCount =
                 counterRepository.getTotalCountSince(getIndexFromDate(cycleStartDate))
@@ -62,8 +63,8 @@ class CounterViewModel(
                 SentCountDetails(
                     limit, sentTodayCount, sentCycleCount,
                     startWeekCount, startYearCount, lastCycleCount,
-                    getDurationDateString(cycleStartDate),
-                    getDurationDateString(prevCycleStartDate)
+                    getDurationDateString(cycleStartDate, cycleStartDay),
+                    getDurationDateString(prevCycleStartDate, cycleStartDay)
                 )
             )
         }

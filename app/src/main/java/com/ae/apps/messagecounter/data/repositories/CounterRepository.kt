@@ -21,7 +21,7 @@ import com.ae.apps.messagecounter.data.models.Counter
 /**
  * Repository that interacts with the Message Counter Database
  */
-class CounterRepository private constructor(private val counterDao:CounterDao) {
+class CounterRepository internal constructor(private val counterDao:CounterDao) {
 
     companion object {
         @Volatile private var instance: CounterRepository? = null

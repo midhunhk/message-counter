@@ -11,7 +11,9 @@ Message Counter is back, as a full app installed from GitHub Releases instead of
  - Asks only for SMS access to count; contacts are asked for only when Top Senders is opened
  - The limit notification is shown once, when the limit is reached; on Android 13+ turning it on asks for notification permission
  - Works with Android 15 and later, which always draw apps edge to edge
- - Fixed: a crash on Android 12+ (`PendingIntent` flags), the ignore list crashing, and a cycle start day of 29-31 skipping into the next month
+ - Fixed: a crash on Android 12+ (`PendingIntent` flags) and the ignore list crashing
+ - Fixed: cycle start days 29-31. Cycles in shorter months start on the month's last day, and no days fall between two cycles, so the previous cycle's count and the date ranges are right
+ - Unit tests for cycle dates, message counting and settings
  - Removed: Firebase analytics, donations through Google Play, and the unfinished SMS backup feature. The app has no internet permission
  - Rewritten internals: coroutines instead of Anko, view binding, Room, AGP 9, target Android 17 (API 37); minimum Android 7.0
 

@@ -150,7 +150,7 @@ class MessageCounter(private val counterRepository: CounterRepository,
 
         return SentCountDetails(limit, sentTodayCount, sentCycleCount,
                 0, 0, 0,
-                getDurationDateString(cycleStartDate), "")
+                getDurationDateString(cycleStartDate, preferenceRepository.getCycleStartDay()), "")
     }
 
 }

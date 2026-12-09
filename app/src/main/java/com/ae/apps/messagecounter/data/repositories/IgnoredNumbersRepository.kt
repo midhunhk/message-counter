@@ -18,7 +18,7 @@ package com.ae.apps.messagecounter.data.repositories
 import com.ae.apps.messagecounter.data.dao.IgnoredNumbersDao
 import com.ae.apps.messagecounter.data.models.IgnoredNumber
 
-class IgnoredNumbersRepository private constructor(private val dao: IgnoredNumbersDao) {
+class IgnoredNumbersRepository internal constructor(private val dao: IgnoredNumbersDao) {
 
     companion object {
         @Volatile

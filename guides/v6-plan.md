@@ -93,6 +93,7 @@ Follow-up in lib-aeapps: move Play In-App Review out of the `core` module so app
 - [x] Edge-to-edge (enforced on Android 15+ for apps targeting SDK 35+): the app now opts in on every version and pads its content for the status bar. Checked on the Android 13 emulator with edge-to-edge on: counter, ignore list, Top Senders, Settings, About and the permission screen (2026-12-09)
 - [ ] Not tested yet: Android 10 and Android 14–16 (no emulator images installed for those), and the home screen widget on a launcher
 - [x] Translations (de, es, fr, pt): the permission text now asks for SMS only, and the contacts prompt for Top Senders is translated (needs a native-speaker check, like the website drafts)
+- [x] Unit tests (2026-12-09): cycle dates for every start day across 2023–2025, message parts, counting with ignored numbers and repeated passes, the limit check, and settings (20 JVM tests, Robolectric for the Android parts). Writing them found that cycles starting on the 29th–31st left days between cycles and could start in the wrong month on a short month's last day; fixed. The date formatters are no longer shared between threads
 - Note: when Android reports the app as force-stopped, WorkManager reschedules instead of running, so a message sent right after is counted on the next SMS or when the app is opened. Nothing is lost
 
 ### Phase 3 — Release

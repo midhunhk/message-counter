@@ -15,14 +15,16 @@
  */
 package com.ae.apps.messagecounter.data.repositories
 
-import android.annotation.SuppressLint
 import android.telephony.SmsMessage
 import com.ae.apps.messagecounter.data.models.Cycle
 import java.text.SimpleDateFormat
 import java.util.*
 
-private val DATE_INDEX_FORMAT = SimpleDateFormat("yyMMdd", Locale.getDefault())
-private val DATE_DISPLAY_FORMAT = SimpleDateFormat("dd MMM", Locale.getDefault())
+// SimpleDateFormat is not thread-safe, and the background worker and the counter screen format
+// dates at the same time, so each call makes its own. The index pattern and locale must not
+// change: saved counts are keyed by it.
+private const val DATE_INDEX_PATTERN = "yyMMdd"
+private const val DATE_DISPLAY_PATTERN = "dd MMM"
 
 /**
  * Utility method to run blocks on a dedicated background thread, used for io/database work.
@@ -35,11 +37,11 @@ private val DATE_DISPLAY_FORMAT = SimpleDateFormat("dd MMM", Locale.getDefault()
  * @return index
  */
 fun getIndexFromDate(date: Date): String {
-    return DATE_INDEX_FORMAT.format(date)
+    return SimpleDateFormat(DATE_INDEX_PATTERN, Locale.getDefault()).format(date)
 }
 
 fun getDisplayDateString(cycleStartDate: Date): CharSequence {
-    return DATE_DISPLAY_FORMAT.format(cycleStartDate)
+    return SimpleDateFormat(DATE_DISPLAY_PATTERN, Locale.getDefault()).format(cycleStartDate)
 }
 
 /**
@@ -52,30 +54,61 @@ fun getMessageCount(messageBody: String): Int {
 }
 
 /**
- * Returns the cycle end date. By default, cycle duration will be a month
- *
- * @param startDate start date
- * @return end date
+ * Returns the start of the cycle that contains [today]. A cycle starts on [startDay] (1-31) of
+ * each month; in months shorter than that it starts on the month's last day.
  */
-fun getCycleEndDate(startDate: Date): Date {
+fun cycleStartDate(startDay: Int, today: Date = Date()): Date {
+    val calendar = Calendar.getInstance()
+    calendar.time = today
+    val dayOfMonth = calendar.get(Calendar.DATE)
+    val year = calendar.get(Calendar.YEAR)
+    val month = calendar.get(Calendar.MONTH)
+    return if (dayOfMonth >= startDayIn(year, month, startDay)) {
+        cycleStartIn(year, month, startDay)
+    } else {
+        cycleStartIn(year, month - 1, startDay)
+    }
+}
+
+/**
+ * Returns the last day of the cycle that starts on [startDate]: the day before the next cycle
+ * starts. Cycles are a month long and start on [startDay] (1-31) of each month.
+ */
+fun getCycleEndDate(startDate: Date, startDay: Int): Date {
     val calendar = Calendar.getInstance()
     calendar.time = startDate
-    calendar.add(Calendar.MONTH, +1)
+    calendar.time = cycleStartIn(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, startDay)
     calendar.add(Calendar.DATE, -1)
     return calendar.time
 }
 
 /**
- * Returns the previous cycle start date
- *
- * @param startDate start date
- * @return previous cycle start date
+ * Returns the start of the cycle before the one that starts on [startDate].
  */
-fun getPrevCycleStartDate(startDate: Date): Date {
+fun getPrevCycleStartDate(startDate: Date, startDay: Int): Date {
     val calendar = Calendar.getInstance()
     calendar.time = startDate
-    calendar.add(Calendar.MONTH, -1)
+    return cycleStartIn(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) - 1, startDay)
+}
+
+/**
+ * The cycle start in the given month (0-based; may be outside 0-11, which moves to another year),
+ * at midnight.
+ */
+private fun cycleStartIn(year: Int, month: Int, startDay: Int): Date {
+    val calendar = Calendar.getInstance()
+    calendar.clear()
+    calendar.set(year, month, 1)
+    calendar.set(Calendar.DATE, minOf(startDay, calendar.getActualMaximum(Calendar.DATE)))
     return calendar.time
+}
+
+/** The day of the month on which the cycle starts in the given month. */
+private fun startDayIn(year: Int, month: Int, startDay: Int): Int {
+    val calendar = Calendar.getInstance()
+    calendar.clear()
+    calendar.set(year, month, 1)
+    return minOf(startDay, calendar.getActualMaximum(Calendar.DATE))
 }
 
 /**
@@ -104,8 +137,8 @@ fun getYearStartDate(): Date {
  * @param cycleStartDate cycle start date
  * @return
  */
-fun getCycleSentCount(cycleStartDate: Date): Cycle {
-    val cycleEndDate = getCycleEndDate(cycleStartDate)
+fun getCycleSentCount(cycleStartDate: Date, startDay: Int): Cycle {
+    val cycleEndDate = getCycleEndDate(cycleStartDate, startDay)
     val cycleStartIndex = getIndexFromDate(cycleStartDate)
     val cycleEndIndex = getIndexFromDate(cycleEndDate)
     return Cycle(cycleStartIndex, cycleEndIndex)
@@ -117,8 +150,8 @@ fun getCycleSentCount(cycleStartDate: Date): Cycle {
  * @param startDate start date
  * @return duration date string
  */
-fun getDurationDateString(startDate: Date): String {
-    val endDate = getCycleEndDate(startDate)
+fun getDurationDateString(startDate: Date, startDay: Int): String {
+    val endDate = getCycleEndDate(startDate, startDay)
     val startDateString = getDisplayDateString(startDate)
     val endDateString = getDisplayDateString(endDate)
     return  "$startDateString - $endDateString"
