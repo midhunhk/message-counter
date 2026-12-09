@@ -24,6 +24,10 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import com.ae.apps.lib.permissions.AbstractPermissionsAwareActivity
@@ -60,8 +64,20 @@ class MainActivity : AbstractPermissionsAwareActivity(), AppController, AppReque
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 15+ always draws apps edge-to-edge; do the same on every version so the layout is
+        // tested once. The action bar sits below the status bar, but the content starts at the top
+        // of the window, so it is padded by the status bar height. The bottom navigation view pads
+        // itself for the navigation bar.
+        enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            insets
+        }
 
         preferenceRepository =
             PreferenceRepository.newInstance(PreferenceManager.getDefaultSharedPreferences(this))

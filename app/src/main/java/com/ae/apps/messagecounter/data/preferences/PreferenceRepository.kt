@@ -17,6 +17,7 @@ package com.ae.apps.messagecounter.data.preferences
 
 import android.content.SharedPreferences
 import com.ae.apps.messagecounter.data.business.DEFAULT_INDEX_TIME_STAMP
+import com.ae.apps.messagecounter.data.repositories.cycleStartDate
 import java.util.*
 
 class PreferenceRepository private constructor(private val preferences: SharedPreferences) {
@@ -36,16 +37,15 @@ class PreferenceRepository private constructor(private val preferences: SharedPr
         return limit
     }
 
-    fun getCycleStartDate(): Date {
-        val cycleStart = Integer.valueOf(preferences.getString(PREF_KEY_CYCLE_START_DATE, DEFAULT_CYCLE_START_DATE)!!)
-        val calendar = Calendar.getInstance()
-        if (calendar.get(Calendar.DATE) < cycleStart) {
-            calendar.add(Calendar.MONTH, -1)
-        }
-        // Months shorter than the start day start their cycle on their last day
-        calendar.set(Calendar.DATE, minOf(cycleStart, calendar.getActualMaximum(Calendar.DATE)))
-        return calendar.time
+    /** The day of the month (1-31) on which each cycle starts. */
+    fun getCycleStartDay(): Int {
+        val rawVal = preferences.getString(PREF_KEY_CYCLE_START_DATE, DEFAULT_CYCLE_START_DATE)
+        val day = rawVal?.toIntOrNull() ?: DEFAULT_CYCLE_START_DATE.toInt()
+        return day.coerceIn(1, 31)
     }
+
+    /** The start of the current cycle. */
+    fun getCycleStartDate(): Date = cycleStartDate(getCycleStartDay())
 
     fun historicMessagesIndexed() = preferences.getBoolean(PREF_KEY_HISTORIC_DATA_INDEXED, false)
 

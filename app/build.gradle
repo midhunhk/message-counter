@@ -1,7 +1,18 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
     id 'com.google.devtools.ksp'
+}
+
+// Release signing. Put the keystore details in keystore.properties at the project root (git-ignored):
+//   storeFile=C:/path/to/release.jks
+//   storePassword=...
+//   keyAlias=...
+//   keyPassword=...
+// Without that file, assembleRelease builds an unsigned APK.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
 android {
@@ -17,6 +28,16 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix '.debug'
@@ -27,6 +48,9 @@ android {
             shrinkResources true
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     buildFeatures {
@@ -44,11 +68,13 @@ android {
             includeAndroidResources = true
         }
     }
+    /*
     applicationVariants.configureEach { variant ->
         variant.outputs.all { output ->
             outputFileName = "messageCounter-${variant.name}-${variant.versionName}-build-${variant.versionCode}.apk"
         }
     }
+     */
 }
 
 kotlin {
@@ -82,7 +108,6 @@ dependencies {
     implementation "com.github.midhunhk.lib-aeapps:core:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:utilities:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:contacts-api:$aeapps_version"
-    implementation "com.github.midhunhk.lib-aeapps:sms-api:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:runtime-permissions:$aeapps_version"
 
     def lifecycle_version = '2.9.4'
@@ -101,7 +126,7 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.16'
     testImplementation "androidx.room:room-testing:$room_version"
 
-    androidTestImplementation 'org.mockito:mockito-android:5.24.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
     androidTestImplementation 'androidx.test:runner:1.7.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
 }

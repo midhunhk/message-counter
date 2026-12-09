@@ -72,7 +72,7 @@ Options considered:
   - Removed `android.enableJetifier` and `android.nonFinalResIds=false` (the R8 resource shrinker in AGP 9 needs non-final IDs)
 - [x] Remove Firebase: `google-services` and `oss-licenses` classpaths, the `google-services` plugin, `firebase-core`, `AppAnalytics` and its strings, and the local `google-services.json` files
 - [x] Remove donations: `DonationsBaseFragment`, `DonationsFragment`, `fragment_donations.xml`, `ic_donate`, the menu item, the `PREF_KEY_DONATIONS_MADE` preference helpers, the donation strings in all five locales, and the `BILLING` permission
-- [x] Update lib-aeapps from `v5.0.0-alpha.14` to `v5.1.0`, and depend only on the modules used (`core`, `utilities`, `contacts-api`, `sms-api`, `runtime-permissions`). The aggregate `aeapps` artifact pulls in Play Billing
+- [x] Update lib-aeapps from `v5.0.0-alpha.14` to `v5.1.0`, and depend only on the modules used (`core`, `utilities`, `contacts-api`, `runtime-permissions`; `sms-api` was dropped later as unused). The aggregate `aeapps` artifact pulls in Play Billing
 - [x] Exclude `com.google.android.play` from all configurations: lib-aeapps `core` brings in Play In-App Review, which this app does not use. The release dependency tree now has no Firebase, Play Billing or Play services libraries
 - Checked: `assembleDebug` (both apps), `:app:assembleRelease` with R8, and `:app:testDebugUnitTest` (4 tests) all pass from a clean build. The app was not run on a device: the counter is still disabled in the manifest until Phase 2
 
@@ -90,8 +90,10 @@ Follow-up in lib-aeapps: move Play In-App Review out of the `core` module so app
 - [x] Removed the unfinished SMS backup feature (`SmsBackupFragment`, `data/smsbackup`, its strings and icon). It never shipped and is still in git history
 - [x] The Share menu now links to the latest GitHub release instead of Google Play
 - Tested on an Android 13 emulator, debug build and the R8-minified release build: permission deny, allow and re-ask; counting existing messages on first run; counting in the background when the app is not open; a 2-part message counted as 2; ignored numbers skipped; Settings saved; limit notification shown once; Top Senders with a saved contact; About and Back
-- [ ] Not tested yet: Android 10 and Android 14–16 (no emulator images installed for those), the home screen widget on a launcher, and edge-to-edge layout, which Android 15+ enforces for apps targeting SDK 35+
-- [ ] Translations (de, es, fr, pt) still describe the old permission text (SMS *and* contacts required)
+- [x] Edge-to-edge (enforced on Android 15+ for apps targeting SDK 35+): the app now opts in on every version and pads its content for the status bar. Checked on the Android 13 emulator with edge-to-edge on: counter, ignore list, Top Senders, Settings, About and the permission screen (2026-12-09)
+- [ ] Not tested yet: Android 10 and Android 14–16 (no emulator images installed for those), and the home screen widget on a launcher
+- [x] Translations (de, es, fr, pt): the permission text now asks for SMS only, and the contacts prompt for Top Senders is translated (needs a native-speaker check, like the website drafts)
+- [x] Unit tests (2026-12-09): cycle dates for every start day across 2023–2025, message parts, counting with ignored numbers and repeated passes, the limit check, and settings (20 JVM tests, Robolectric for the Android parts). Writing them found that cycles starting on the 29th–31st left days between cycles and could start in the wrong month on a short month's last day; fixed. The date formatters are no longer shared between threads
 - Note: when Android reports the app as force-stopped, WorkManager reschedules instead of running, so a message sent right after is counted on the next SMS or when the app is opened. Nothing is lost
 
 ### Phase 3 — Release
