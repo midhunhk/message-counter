@@ -82,7 +82,6 @@ dependencies {
     implementation "com.github.midhunhk.lib-aeapps:core:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:utilities:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:contacts-api:$aeapps_version"
-    implementation "com.github.midhunhk.lib-aeapps:sms-api:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:runtime-permissions:$aeapps_version"
 
     def lifecycle_version = '2.9.4'

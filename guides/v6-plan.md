@@ -72,7 +72,7 @@ Options considered:
   - Removed `android.enableJetifier` and `android.nonFinalResIds=false` (the R8 resource shrinker in AGP 9 needs non-final IDs)
 - [x] Remove Firebase: `google-services` and `oss-licenses` classpaths, the `google-services` plugin, `firebase-core`, `AppAnalytics` and its strings, and the local `google-services.json` files
 - [x] Remove donations: `DonationsBaseFragment`, `DonationsFragment`, `fragment_donations.xml`, `ic_donate`, the menu item, the `PREF_KEY_DONATIONS_MADE` preference helpers, the donation strings in all five locales, and the `BILLING` permission
-- [x] Update lib-aeapps from `v5.0.0-alpha.14` to `v5.1.0`, and depend only on the modules used (`core`, `utilities`, `contacts-api`, `sms-api`, `runtime-permissions`). The aggregate `aeapps` artifact pulls in Play Billing
+- [x] Update lib-aeapps from `v5.0.0-alpha.14` to `v5.1.0`, and depend only on the modules used (`core`, `utilities`, `contacts-api`, `runtime-permissions`; `sms-api` was dropped later as unused). The aggregate `aeapps` artifact pulls in Play Billing
 - [x] Exclude `com.google.android.play` from all configurations: lib-aeapps `core` brings in Play In-App Review, which this app does not use. The release dependency tree now has no Firebase, Play Billing or Play services libraries
 - Checked: `assembleDebug` (both apps), `:app:assembleRelease` with R8, and `:app:testDebugUnitTest` (4 tests) all pass from a clean build. The app was not run on a device: the counter is still disabled in the manifest until Phase 2
 
