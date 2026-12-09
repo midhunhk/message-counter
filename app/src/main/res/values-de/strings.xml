@@ -67,7 +67,8 @@
     <!-- v4.0.0 -->
     <string name="loading_list">Zählung Nachrichten</string>
     <string name="str_require_permissions_title">Benötigen Berechtigungen</string>
-    <string name="str_require_permissions_description">Nachricht Counter benötigt eine Berechtigung für das Lesen von SMS-und Kontakte-Funktion</string>
+    <string name="str_require_permissions_description">Message Counter benötigt Zugriff auf Ihre SMS, um die von Ihnen gesendeten Nachrichten zu zählen. Ihre Nachrichten verlassen nie Ihr Telefon.</string>
+    <string name="str_contacts_permission_needed">Erlauben Sie den Zugriff auf Ihre Kontakte, um zu sehen, wem Sie am häufigsten schreiben.</string>
     <string name="str_require_permissions_request_button">Anfordern Von Berechtigungen</string>
     <string name="str_contact_message_sent">Gesendet</string>
     <string name="str_contact_message_received">Erhalten</string>

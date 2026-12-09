@@ -1,5 +1,20 @@
 ## Message Counter Version History
 
+### Version 6.0 (Zaratan)
+**Message Counter 6.0.0 [Dec 2026]**
+
+Message Counter is back, as a full app installed from GitHub Releases instead of Google Play.
+ - Counts sent SMS again: the counter, cycles and limits, the limit notification and the home screen widget all work
+ - Distributed outside Google Play, whose SMS policy does not allow the app's core feature; the Play listing was unpublished
+ - Counts only messages that were actually sent, not drafts or failed messages; a 2-part message counts as 2
+ - Counting in the background now uses WorkManager and keeps working after a restart without a boot receiver
+ - Asks only for SMS access to count; contacts are asked for only when Top Senders is opened
+ - The limit notification is shown once, when the limit is reached; on Android 13+ turning it on asks for notification permission
+ - Works with Android 15 and later, which always draw apps edge to edge
+ - Fixed: a crash on Android 12+ (`PendingIntent` flags), the ignore list crashing, and a cycle start day of 29-31 skipping into the next month
+ - Removed: Firebase analytics, donations through Google Play, and the unfinished SMS backup feature. The app has no internet permission
+ - Rewritten internals: coroutines instead of Anko, view binding, Room, AGP 9, target Android 17 (API 37); minimum Android 7.0
+
 ### Version 5.0 (Yeti)
 **MessageCounter 5.0.0 Alpha 01**
  - Huge effort to migrate to new target API 33 and dependent libraries

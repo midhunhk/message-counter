@@ -68,7 +68,8 @@
     <!-- v4.0.0 -->
     <string name="loading_list">Le Comptage Des Messages</string>
     <string name="str_require_permissions_title">Besoin d\'autorisations</string>
-    <string name="str_require_permissions_description">Compteur de messages requiert l\'autorisation pour la lecture des SMS et Contacts à la fonction</string>
+    <string name="str_require_permissions_description">Message Counter a besoin d\'accéder à vos SMS pour compter les messages que vous envoyez. Vos messages ne quittent jamais votre téléphone.</string>
+    <string name="str_contacts_permission_needed">Autorisez l\'accès aux contacts pour voir à qui vous écrivez le plus.</string>
     <string name="str_require_permissions_request_button">Demander Des Autorisations</string>
     <string name="str_contact_message_sent">Envoyé</string>
     <string name="str_contact_message_received">Reçu</string>

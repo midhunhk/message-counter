@@ -67,7 +67,8 @@
     <!-- v4.0.0 -->
     <string name="loading_list">Conteo De Mensajes</string>
     <string name="str_require_permissions_title">Necesitan permisos</string>
-    <string name="str_require_permissions_description">Contador de mensajes, se requiere un permiso para la lectura de SMS y Contactos a la función</string>
+    <string name="str_require_permissions_description">Message Counter necesita acceso a tus SMS para contar los mensajes que envías. Tus mensajes nunca salen de tu teléfono.</string>
+    <string name="str_contacts_permission_needed">Permite el acceso a los contactos para ver a quién escribes más.</string>
     <string name="str_require_permissions_request_button">Solicitud De Permisos</string>
     <string name="str_contact_message_sent">Enviado</string>
     <string name="str_contact_message_received">Recibido</string>
