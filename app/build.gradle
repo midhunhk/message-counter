@@ -1,6 +1,5 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
     id 'com.google.devtools.ksp'
 }
 
@@ -69,11 +68,13 @@ android {
             includeAndroidResources = true
         }
     }
+    /*
     applicationVariants.configureEach { variant ->
         variant.outputs.all { output ->
             outputFileName = "messageCounter-${variant.name}-${variant.versionName}-build-${variant.versionCode}.apk"
         }
     }
+     */
 }
 
 kotlin {
