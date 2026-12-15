@@ -1,6 +1,6 @@
 Message Counter is back. 6.0 is the full app, counting the SMS you send, installed from here instead of Google Play. Google Play only lets default SMS, phone and assistant apps read SMS history, so the Play listing was unpublished.
 
-**Download:** `MessageCounter-6.0.0.apk` below. Requires Android 7.0 or later. Install steps: https://midhunhk.github.io/message-counter/#install
+**Download:** `message-counter-release-v6.0.0-build-600.apk` below. Requires Android 7.0 or later. Install steps: https://midhunhk.com/message-counter/#install
 
 ### What's new
 - The counter, cycles and limits, the limit notification and the home screen widget all work again
@@ -17,7 +17,7 @@ Message Counter is back. 6.0 is the full app, counting the SMS you send, install
 If Android says the app can't be installed over the existing one, uninstall the Play version first. That deletes its counts and ignore list.
 
 ### Verify the download
-- SHA-256 of `MessageCounter-6.0.0.apk`: `FILL_IN_SHA256`
-- Signing certificate SHA-256: `FILL_IN_CERT_SHA256`
+- SHA-256 of `message-counter-release-v6.0.0-build-600.apk`: `882338eb160493a6f43979d20d3b026ccc71230922ae7fafad6d4153ac8b9a80`
+- Signing certificate SHA-256: `f9a005c2bfc3d632e30975f996b79c02ace7ba5e9537bbea3a2ac0c7c9f3a06b`
 
 Full history: [VersionHistory.md](https://github.com/midhunhk/message-counter/blob/master/VersionHistory.md)

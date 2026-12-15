@@ -48,6 +48,7 @@ The new site has to make installing from outside Play feel **safe, simple and ho
 3. **Show, don't just claim.** Link to the source code, show the permission list, publish the signing certificate fingerprint, and link to independent checks (IzzyOnDroid's scanner, VirusTotal).
 4. **Prepare people for Android's warnings.** Show each install screen they will see and what to tap.
 5. **The site should respect privacy too.** No CDNs, no Google Fonts and no analytics. Use GitHub release download counts to measure interest.
+   - Decided 2026-12-15: no analytics for now. GitHub counts each download of a release asset (`gh api repos/midhunhk/message-counter/releases --jq '.[] | {tag_name, downloads: [.assets[].download_count]}'`), and the repository's **Insights › Traffic** page lists midhunhk.com among the referring sites. If page visits are ever needed, use a cookie-less counter such as GoatCounter and change the site's FAQ answer about tracking at the same time.
 6. **Hard to get out of date.** Download links that always point to the latest release, and version numbers filled in at release time.
 
 ## Page structure
@@ -140,6 +141,7 @@ The live site is still built from the `gh-pages` branch ("Deploy from a branch")
 2. In the repository's **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**.
 3. Run the **Deploy website** workflow once from the Actions tab (it has a manual trigger), and check https://midhunhk.com/message-counter/.
 4. Keep the `gh-pages` branch until the wiki and any other links that point at files on it are updated, then delete it.
+   - Done 2026-12-15: the v3 codename icons were copied to `docs/resources/v3/`, the wiki and blog links now point at `master`, and `gh-pages` was deleted.
 
 ## Developer verification
 
