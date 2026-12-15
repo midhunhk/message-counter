@@ -141,6 +141,7 @@ The live site is still built from the `gh-pages` branch ("Deploy from a branch")
 2. In the repository's **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**.
 3. Run the **Deploy website** workflow once from the Actions tab (it has a manual trigger), and check https://midhunhk.com/message-counter/.
 4. Keep the `gh-pages` branch until the wiki and any other links that point at files on it are updated, then delete it.
+   - Done 2026-12-15: the v3 codename icons were copied to `docs/resources/v3/`, the wiki and blog links now point at `master`, and `gh-pages` was deleted.
 
 ## Developer verification
 
