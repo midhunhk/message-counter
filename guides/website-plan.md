@@ -80,7 +80,7 @@ The new site has to make installing from outside Play feel **safe, simple and ho
    - Will it come back to Play?
    - How do I update?
    - How do I report a bug?
-9. **Support the project**: GitHub Sponsors or Ko-fi, if and when donations come back.
+9. **Support the project**: a link to Ko-fi ([ko-fi.com/midhunhk](https://ko-fi.com/midhunhk)), planned for 6.1 (see the [6.1 plan](v6.1-plan.md#donations)).
 10. **Footer**: source, issues, privacy policy, licence, "Google Play is a trademark of Google LLC".
 
 ## Technical approach
