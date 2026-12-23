@@ -68,6 +68,7 @@ android {
             includeAndroidResources = true
         }
     }
+    buildToolsVersion = '37.0.0'
     /*
     applicationVariants.configureEach { variant ->
         variant.outputs.all { output ->
@@ -95,7 +96,7 @@ configurations.configureEach {
 dependencies {
     implementation 'androidx.core:core-ktx:1.19.1'
     implementation 'androidx.appcompat:appcompat:1.8.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
     implementation 'androidx.fragment:fragment-ktx:1.9.1'
     implementation 'androidx.preference:preference-ktx:1.2.1'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
@@ -110,7 +111,7 @@ dependencies {
     implementation "com.github.midhunhk.lib-aeapps:contacts-api:$aeapps_version"
     implementation "com.github.midhunhk.lib-aeapps:runtime-permissions:$aeapps_version"
 
-    def lifecycle_version = '2.9.4'
+    def lifecycle_version = '2.11.1'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-livedata-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
@@ -122,7 +123,7 @@ dependencies {
     ksp "androidx.room:room-compiler:$room_version"
 
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.mockito:mockito-core:5.24.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
     testImplementation 'org.robolectric:robolectric:4.16'
     testImplementation "androidx.room:room-testing:$room_version"
 
