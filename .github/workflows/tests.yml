@@ -45,6 +45,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Robolectric downloads its Android jars from Maven Central itself, outside Gradle's cache.
+      # Maven Central sometimes refuses GitHub's runners with HTTP 429, which fails the tests.
+      - name: Cache Robolectric's Android jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
+          restore-keys: robolectric-
+
       # The release build has no keystore here, so it is unsigned. It still runs R8, which
       # catches shrinking rules that would break the release APK.
       - name: Test, lint and build
