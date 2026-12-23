@@ -86,7 +86,6 @@ code {
 }
 .nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; min-height: 3.75rem; padding-block: 0.4rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.1rem; }
-.brand img { border-radius: 8px; }
 .site-header nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; list-style: none; margin: 0 0 0 auto; padding: 0; }
 .site-header nav a { color: #fff; text-decoration: none; font-size: 0.95rem; }
 .site-header nav a:hover { text-decoration: underline; }
@@ -102,7 +101,7 @@ code {
 
 /* Hero */
 .hero { background: var(--hero-bg); color: var(--hero-text); padding: clamp(2.5rem, 6vw, 4.5rem) 0 0; overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: end; }
+.hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2rem; align-items: center; }
 .hero-text { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
 .hero h1 { font-size: clamp(2.3rem, 1.6rem + 3vw, 3.6rem); margin-bottom: 0.3em; }
 .lead { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem); max-width: 30ch; }
@@ -111,11 +110,10 @@ code {
 .hero .muted { color: rgb(255 255 255 / 85%); margin-top: 1.25rem; }
 .hero-shot { justify-self: center; }
 .hero-shot img {
-  display: block; width: min(300px, 70vw);
-  border: 8px solid #10201e; border-bottom: 0;
-  border-radius: 34px 34px 0 0;
-  box-shadow: 0 -4px 40px rgb(0 0 0 / 25%);
-  max-height: 520px; object-fit: cover; object-position: top;
+  /* The image is a framed phone with transparent space around it; crop the empty sides */
+  display: block; width: auto; height: min(660px, 165vw);
+  aspect-ratio: 420 / 1011; object-fit: cover;
+  margin-block: -2rem -1rem;
 }
 @media (max-width: 760px) {
   .hero-grid { grid-template-columns: 1fr; }

@@ -25,7 +25,7 @@ It is now entirely rewritten in Kotlin and makes use of Android Architecture Com
 - No ads, no analytics, and no internet access
 
 ## Screenshots
-<img alt="Message counter" src="docs/images/v6/counter.png" width="250"/> <img alt="Ignore list" src="docs/images/v6/ignore.png" width="250"/> <img alt="Settings" src="docs/images/v6/settings.png" width="250"/>
+<img alt="Message counter" src="docs/images/v6/screen_large.png" height="450"/> <img alt="Ignore list" src="docs/images/v6/ignore.png" height="450"/> <img alt="Settings" src="docs/images/v6/settings.png" height="450"/>
 
 ## Download
 Download the APK from the [latest release](https://github.com/midhunhk/message-counter/releases/latest) and open it on your phone. Android asks you to allow installs from your browser the first time; the [website](https://midhunhk.github.io/message-counter/#install) walks through each step.
