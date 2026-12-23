@@ -11,6 +11,11 @@
     <color name="rocket_red">#CC5656</color>
     <color name="dayglo_red">#FF1111</color>
 
+    <!-- Bottom navigation, on teal_dark -->
+    <color name="bottom_navigation_indicator">#FF9800</color>
+    <color name="bottom_navigation_on_indicator">#00201C</color>
+    <color name="bottom_navigation_unselected">#B2DFDB</color>
+
     <color name="seed">#009688</color>
     <color name="md_theme_light_primary">#006A60</color>
     <color name="md_theme_light_onPrimary">#FFFFFF</color>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The selected icon sits on the orange indicator, so it is dark; white would be hard to see -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/bottom_navigation_on_indicator" />
+    <item android:color="@color/bottom_navigation_unselected" />
+</selector>
