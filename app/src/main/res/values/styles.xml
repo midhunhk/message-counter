@@ -42,6 +42,11 @@
         <item name="android:textViewStyle">@style/AppTextViewStyle</item>
     </style>
 
+    <!-- The default indicator is pale lilac, which hides a white icon -->
+    <style name="BottomNavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/bottom_navigation_indicator</item>
+    </style>
+
     <style name="buttonTintAccent">
     </style>
     
