@@ -57,6 +57,11 @@ jobs:
       # The release build has no keystore here, so it is unsigned. It still runs R8, which
       # catches shrinking rules that would break the release APK.
       - name: Test, lint and build
+        env:
+          # Google's mirror of Maven Central, for Robolectric's own downloads
+          JAVA_TOOL_OPTIONS: >-
+            -Drobolectric.dependency.repo.id=google-maven-central
+            -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
         run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleDebug :app:assembleRelease
 
       - name: Upload reports
